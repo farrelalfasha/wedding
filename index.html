@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#5b1020">
+<title>The Wedding of Farrel &amp; Davina</title>
+<meta property="og:title" content="The Wedding of Farrel &amp; Davina">
+<meta property="og:description" content="Sunday, 31 January 2027 · The Gaia Hotel Bandung">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&family=Great+Vibes&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="locked">
+
+<div id="cover" class="photo" data-bg="cover">
+  <div class="cover-inner">
+    <p class="eyebrow">The Wedding of</p>
+    <h1 class="script names"></h1>
+    <p data-text="dateText"></p>
+    <p id="guest" hidden>Dear<br><strong></strong></p>
+    <button id="open" class="btn light">Open Invitation</button>
+  </div>
+</div>
+
+<main>
+  <header class="hero photo" data-bg="hero">
+    <div>
+      <p class="eyebrow">The Wedding of</p>
+      <h2 class="script names"></h2>
+      <a class="cal" target="_blank" rel="noopener" data-text="dateText"></a>
+    </div>
+  </header>
+
+  <section class="countdown" aria-label="Countdown">
+    <div class="cd-label">
+      <small>Counting days to</small><b>WEDDING</b>
+      <a class="btn cal" target="_blank" rel="noopener">Save the Date</a>
+    </div>
+    <div class="cd"><b id="d">0</b><small>Days</small></div>
+    <div class="cd"><b id="h">0</b><small>Hours</small></div>
+    <div class="cd"><b id="m">0</b><small>Mins</small></div>
+    <div class="cd"><b id="s">0</b><small>Secs</small></div>
+  </section>
+
+  <section class="wrap reveal">
+    <p class="intro">Together with our families, we joyfully invite you to witness the beginning of our forever.</p>
+    <div class="couple">
+      <figure><div class="frame photo" data-bg="groom"></div><h3 data-text="groom.full"></h3><span>The Groom</span><p data-text="groom.parents"></p></figure>
+      <figure><div class="frame photo" data-bg="bride"></div><h3 data-text="bride.full"></h3><span>The Bride</span><p data-text="bride.parents"></p></figure>
+    </div>
+  </section>
+
+  <section class="wrap reveal">
+    <h2>Event Details</h2>
+    <div class="split">
+      <div class="photo venue" data-bg="venue"></div>
+      <div class="info">
+        <h3 data-text="venue"></h3>
+        <a class="cal" target="_blank" rel="noopener"><span data-text="dateText"></span><br><span data-text="timeText"></span></a>
+        <a class="maps" target="_blank" rel="noopener" data-text="address"></a>
+        <a class="btn maps" target="_blank" rel="noopener">Get Direction</a>
+      </div>
+    </div>
+    <iframe id="map" title="Venue map" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+  </section>
+
+  <section class="gallery reveal">
+    <h2>Our Moments</h2>
+    <video id="video" controls playsinline preload="none" poster="assets/video-poster.jpg"></video>
+    <div class="strip" id="strip"></div>
+  </section>
+
+  <section class="rsvp photo" data-bg="rsvp" id="rsvp">
+    <form id="form" class="card reveal">
+      <h2>Confirmation<br>RSVP</h2>
+      <label>Full Name<input name="name" required maxlength="80" autocomplete="name"></label>
+      <fieldset><legend>Will you be attending?</legend>
+        <label class="radio"><input type="radio" name="attendance" value="Attending" required> Attending</label>
+        <label class="radio"><input type="radio" name="attendance" value="Not Attending"> Not Attending</label>
+      </fieldset>
+      <label>Wishes &amp; messages<textarea name="message" rows="4" maxlength="500"></textarea></label>
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn solid">Submit</button>
+      <p class="status" role="status"></p>
+    </form>
+  </section>
+
+  <section class="wrap reveal">
+    <h2>Wedding Wishes</h2>
+    <div id="wishes" aria-live="polite"></div>
+  </section>
+
+  <section class="wrap reveal">
+    <h2>Wanna give us some gifts?</h2>
+    <p class="intro">Your presence is the most precious gift. If you wish to give more, here are a few ideas.</p>
+    <div class="bank">
+      <span data-text="bank.name"></span>
+      <b data-text="bank.number"></b>
+      <span data-text="bank.holder"></span>
+      <button class="btn" id="copy" type="button">Copy Number</button>
+    </div>
+    <div id="gifts"></div>
+  </section>
+
+  <footer class="photo" data-bg="closing">
+    <div class="reveal">
+      <p>It would be an honour to have you celebrate with us. Thank you for your love and prayers.</p>
+      <h2 class="script names"></h2>
+    </div>
+  </footer>
+</main>
+
+<dialog id="claim">
+  <form id="claimForm">
+    <h3 id="claimTitle"></h3>
+    <p>Once confirmed, this gift is reserved under your name.</p>
+    <label>Your name<input name="name" required maxlength="80"></label>
+    <p class="status" role="status"></p>
+    <button class="btn solid">Confirm Gift</button>
+    <button class="btn" type="button" id="cancel">Cancel</button>
+  </form>
+</dialog>
+
+<button id="music" hidden aria-label="Play or pause music">♪</button>
+<audio id="audio" loop preload="none"></audio>
+<p id="demo" hidden>Preview mode: responses are not saved</p>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

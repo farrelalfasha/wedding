@@ -1,0 +1,51 @@
+/* EDIT YOUR WEDDING DETAILS HERE. Keep the quotes and commas. */
+window.WEDDING = {
+  // Paste the Apps Script Web App URL (ends in /exec). Empty = preview mode, nothing is saved to Sheets.
+  apiUrl: "",
+
+  groom: { short: "Farrel", full: "Tubagus Farrel Al Fasha", parents: "Son of Alm. Tubagus Dendy Satriandi" },
+  bride: { short: "Davina", full: "Davina Sydney Aisha", parents: "Daughter of Wisnu Pramudya Sumarsono" },
+
+  // +07:00 = WIB. End time is used by Google Calendar.
+  start: "2027-01-31T11:00:00+07:00",
+  end:   "2027-01-31T13:00:00+07:00",
+  dateText: "Sunday, 31 January 2027",
+  timeText: "11.00 WIB",
+
+  venue: "The Gaia Hotel Bandung",
+  address: "Jl. Dr. Setiabudi No. 430, Bandung 40143",
+  mapsQuery: "The Gaia Hotel Bandung",
+
+  calendarTitle: "The Wedding of Farrel & Davina",
+  calendarDescription: "With joy, we invite you to celebrate the wedding of Tubagus Farrel Al Fasha and Davina Sydney Aisha.",
+
+  bank: { name: "BCA", number: "2330526346", holder: "Davina Sydney Aisha" },
+
+  // Put files in the assets folder using these names.
+  media: {
+    cover: "assets/cover.jpg",
+    hero: "assets/hero.jpg",
+    heroWide: "assets/hero-wide.jpg",
+    groom: "assets/groom.jpg",
+    bride: "assets/bride.jpg",
+    venue: "assets/venue.jpg",
+    rsvp: "assets/rsvp.jpg",
+    closing: "assets/closing.jpg",
+    video: "assets/prewedding.mp4",
+    music: "assets/music.mp3",
+    gallery: ["assets/gallery-1.jpg", "assets/gallery-2.jpg", "assets/gallery-3.jpg", "assets/gallery-4.jpg", "assets/gallery-5.jpg", "assets/gallery-6.jpg"]
+  },
+
+  // Used in preview mode only. Once connected, edit gifts in the "Gifts" tab of your Google Sheet.
+  gifts: [
+    { id: "bedcover", name: "Bed Cover Set", max: 4, image: "" },
+    { id: "pillow", name: "Pillow Set", max: 2, image: "" },
+    { id: "lamp", name: "Standing Lamp", max: 2, image: "" },
+    { id: "kettle", name: "Electric Kettle", max: 1, image: "" },
+    { id: "coffee", name: "Coffee Maker", max: 1, image: "" },
+    { id: "vacuum", name: "Vacuum Cleaner", max: 1, image: "" },
+    { id: "airfryer", name: "Air Fryer", max: 1, image: "" },
+    { id: "diffuser", name: "Diffuser", max: 1, image: "" },
+    { id: "purifier", name: "Air Purifier", max: 1, image: "" }
+  ]
+};
