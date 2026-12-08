@@ -90,3 +90,16 @@ dialog .btn{width:100%;margin-top:8px}
 .split>.venue{min-height:420px;background-position:center 60%}
 footer{min-height:90vh;display:flex;align-items:flex-end;justify-content:center;padding-bottom:calc(48px + env(safe-area-inset-bottom))}
 footer::before{background:linear-gradient(transparent 45%,rgba(40,5,13,.92) 85%)}
+/* gallery arrows */
+.slider{position:relative}
+.arrow{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:1px solid var(--gold);background:rgba(91,16,32,.88);color:#fff;font-size:1.8rem;line-height:1;cursor:pointer}
+.arrow.prev{left:8px}.arrow.next{right:8px}
+.arrow:disabled{opacity:0;pointer-events:none}
+.hint{color:#fff;font-size:.75rem;opacity:.75;margin-top:12px}
+/* pax and money gift */
+select{display:block;width:100%;font:300 16px Jost,sans-serif;padding:12px;border:1px solid #cdb9b4;border-radius:0;background:#fff;margin-top:4px;color:var(--ink)}
+input[type=checkbox]{accent-color:var(--maroon);width:18px;height:18px;flex:none}
+input[type=checkbox]{display:inline-block!important;padding:0!important;margin:0!important;width:18px!important}
+#money{max-width:380px;margin:-20px auto 36px;color:var(--maroon)}
+#money .solid{width:100%}
+input:disabled{opacity:.4}

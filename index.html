@@ -10,7 +10,7 @@
 <meta property="og:description" content="Sunday, 31 January 2027 · The Gaia Hotel Bandung">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&family=Great+Vibes&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body class="locked">
 
@@ -69,7 +69,12 @@
   <section class="gallery reveal">
     <h2>Our Moments</h2>
     <video id="video" controls playsinline preload="none" poster="assets/video-poster.jpg"></video>
-    <div class="strip" id="strip"></div>
+    <div class="slider">
+      <div class="strip" id="strip"></div>
+      <button type="button" class="arrow prev" id="prev" aria-label="Previous photo">&#8249;</button>
+      <button type="button" class="arrow next" id="next" aria-label="Next photo">&#8250;</button>
+    </div>
+    <p class="hint">Swipe or tap the arrows to see more</p>
   </section>
 
   <section class="rsvp photo" data-bg="rsvp" id="rsvp">
@@ -80,6 +85,7 @@
         <label class="radio"><input type="radio" name="attendance" value="Attending" required> Attending</label>
         <label class="radio"><input type="radio" name="attendance" value="Not Attending"> Not Attending</label>
       </fieldset>
+      <label id="paxRow" hidden>Number of guests (pax)<select name="pax"><option value="1">1</option></select></label>
       <label>Wishes &amp; messages<textarea name="message" rows="4" maxlength="500"></textarea></label>
       <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <button class="btn solid">Submit</button>
@@ -101,6 +107,15 @@
       <span data-text="bank.holder"></span>
       <button class="btn" id="copy" type="button">Copy Number</button>
     </div>
+    <form id="money">
+      <label class="radio"><input type="checkbox" id="sent"> I am sending a money gift</label>
+      <div id="moneyFields" hidden>
+        <label>Your name<input name="name" required maxlength="80"></label>
+        <label class="radio"><input type="checkbox" name="anonymous"> Send as Anonymous</label>
+        <button class="btn solid">Confirm</button>
+      </div>
+      <p class="status" role="status"></p>
+    </form>
     <div id="gifts"></div>
   </section>
 
@@ -127,7 +142,7 @@
 <audio id="audio" loop preload="none"></audio>
 <p id="demo" hidden>Preview mode: responses are not saved</p>
 
-<script src="config.js"></script>
-<script src="app.js"></script>
+<script src="config.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

@@ -44,3 +44,9 @@ Personal link per guest: add `?to=Ade%20Fitriyani` to the URL.
 - Export: File > Download > Excel or CSV.
 - After editing Code.gs: Deploy > Manage deployments > Edit > Version: New version. The URL stays the same.
 - Wishes and gift stock refresh every 15 seconds.
+
+## Guest pax limits and money gifts
+- Guests tab: type Guest Name and Max Pax (1, 2 or 3), then menu Wedding > Create guest links. Send each guest their own Invitation Link.
+- Anyone opening the plain website address can only choose 1 pax.
+- RSVP tab now records Pax (0 = not attending). Money Gifts tab records confirmations (name or Anonymous, no amount).
+- Front photo: replace assets/cover.jpg (opening screen) or assets/hero.jpg (first page after opening; assets/hero-wide.jpg on laptops).

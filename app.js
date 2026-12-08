@@ -21,6 +21,18 @@ C.media.gallery.forEach(src => {
 });
 const video = $('#video'); video.onerror = () => video.remove(); video.src = C.media.video;
 
+// Gallery arrows
+const strip = $('#strip'), prev = $('#prev'), next = $('#next');
+const arrows = () => {
+  prev.disabled = strip.scrollLeft < 8;
+  next.disabled = strip.scrollLeft > strip.scrollWidth - strip.clientWidth - 8;
+};
+prev.onclick = () => strip.scrollBy({ left: -strip.clientWidth * 0.7, behavior: 'smooth' });
+next.onclick = () => strip.scrollBy({ left: strip.clientWidth * 0.7, behavior: 'smooth' });
+strip.addEventListener('scroll', arrows, { passive: true });
+strip.addEventListener('load', arrows, true);
+addEventListener('resize', arrows);
+
 // Maps and Calendar
 const q = encodeURIComponent(C.mapsQuery);
 $$('.maps').forEach(a => a.href = `https://www.google.com/maps/search/?api=1&query=${q}`);
@@ -43,7 +55,9 @@ const tick = () => {
 tick(); setInterval(tick, 1000);
 
 // Cover, guest name (?to=Name) and music
-const guest = new URLSearchParams(location.search).get('to');
+const params = new URLSearchParams(location.search);
+const guest = params.get('to');
+const code = params.get('g') || '';
 if (guest) {
   $('#guest').hidden = false; $('#guest strong').textContent = guest;
   $('#form [name=name]').value = guest;
@@ -59,6 +73,18 @@ $('#open').onclick = () => {
   if (!audio.error) { music.hidden = false; audio.play().catch(() => {}); }
 };
 video.onplay = () => audio.pause();
+
+// Pax dropdown: the limit comes from the Guests tab, so it cannot be changed through the link.
+const pax = $('#form [name=pax]');
+let paxMax = 1;
+function setPax(max) {
+  paxMax = max;
+  const chosen = Number(pax.value);
+  pax.replaceChildren(...Array.from({ length: max }, (_, i) => new Option(i + 1, i + 1)));
+  pax.value = Math.min(chosen || 1, max);
+}
+const showPax = () => $('#paxRow').hidden = $('#form [name=attendance]:checked')?.value !== 'Attending';
+$$('#form [name=attendance]').forEach(r => r.onchange = showPax);
 
 // Fade-in
 if ('IntersectionObserver' in window) {
@@ -82,13 +108,18 @@ async function api(body) {
     return { ok: true, wishes: store.wishes, gifts: C.gifts.map(g => ({ ...g, taken: store.claims[g.id] || 0 })) };
   }
   // text/plain avoids a CORS preflight, which Apps Script cannot answer
-  const res = await fetch(body ? C.apiUrl : `${C.apiUrl}?t=${Date.now()}`,
-    body ? { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) } : {});
+  const res = await fetch(body ? C.apiUrl : `${C.apiUrl}?t=${Date.now()}&g=${encodeURIComponent(code)}`,
+    body ? { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ ...body, code }) } : {});
   return res.json();
 }
 
 let last = '';
 function render(data) {
+  if (data.guest) {
+    if (data.guest.max !== paxMax) setPax(data.guest.max);
+    const field = $('#form [name=name]');
+    if (!field.value) field.value = data.guest.name;
+  }
   const snapshot = JSON.stringify([data.wishes, data.gifts]);
   if (snapshot === last) return;
   last = snapshot;
@@ -134,7 +165,7 @@ let rsvpId = uid();
 $('#form').onsubmit = async e => {
   e.preventDefault();
   const form = e.target, body = { ...Object.fromEntries(new FormData(form)), action: 'rsvp', requestId: rsvpId };
-  if (await send(form, body, 'Thank you! Your RSVP has been received.')) { form.reset(); rsvpId = uid(); }
+  if (await send(form, body, 'Thank you! Your RSVP has been received.')) { form.reset(); showPax(); rsvpId = uid(); }
 };
 
 let claim = {};
@@ -152,6 +183,20 @@ $('#claimForm').onsubmit = async e => {
   const body = { ...claim, action: 'claim', name: new FormData(e.target).get('name') };
   if (await send(e.target, body, 'Reserved for you. Thank you so much!')) {
     $('#claimForm .solid').hidden = true; $('#cancel').textContent = 'Close';
+  }
+};
+
+// Money gift confirmation
+let moneyId = uid();
+const money = $('#money'), moneyName = money.elements.name, anon = money.elements.anonymous;
+moneyName.value = guest || '';
+$('#sent').onchange = e => { $('#moneyFields').hidden = !e.target.checked; money.querySelector('.status').textContent = ''; };
+anon.onchange = () => { moneyName.disabled = anon.checked; };
+money.onsubmit = async e => {
+  e.preventDefault();
+  const body = { action: 'money', requestId: moneyId, name: anon.checked ? 'Anonymous' : moneyName.value };
+  if (await send(money, body, 'Thank you so much for your kindness!')) {
+    $('#sent').checked = false; $('#moneyFields').hidden = true; moneyId = uid();
   }
 };
 
