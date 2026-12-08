@@ -1,7 +1,7 @@
 /* EDIT YOUR WEDDING DETAILS HERE. Keep the quotes and commas. */
 window.WEDDING = {
   // Paste the Apps Script Web App URL (ends in /exec). Empty = preview mode, nothing is saved to Sheets.
-  apiUrl: "",
+  apiUrl: "https://script.google.com/macros/s/AKfycbxljB8T7_JnaXOoLhgf6B6EAfiqHdfPQTcUog5Y9JmB6bj9d5L7Q0-dWuvcnQjssU1weg/exec",
 
   groom: { short: "Farrel", full: "Tubagus Farrel Al Fasha", parents: "Son of Alm. Tubagus Dendy Satriandi" },
   bride: { short: "Davina", full: "Davina Sydney Aisha", parents: "Daughter of Wisnu Pramudya Sumarsono" },
