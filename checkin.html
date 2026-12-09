@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#5b1020">
+<title>Check-in Tamu</title>
+<style>
+:root{--maroon:#5b1020;--deep:#3a0a15;--gold:#c7a46c;--ok:#1f7a45;--warn:#b7791f;--bad:#b42318}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#faf5ef;color:#2b1d22;min-height:100vh}
+main{max-width:480px;margin:auto;padding:16px 16px calc(32px + env(safe-area-inset-bottom))}
+h1{font-size:1.3rem;color:var(--maroon);margin:24px 0 16px}
+label{display:block;font-size:.9rem;margin-bottom:12px}
+input[type=text],input[type=password],input[type=number],input[type=search]{display:block;width:100%;font:inherit;padding:12px;border:1px solid #cdb9b4;background:#fff;margin-top:4px}
+button{font:inherit;font-weight:600;min-height:48px;padding:10px 18px;border:0;background:var(--maroon);color:#fff;cursor:pointer;width:100%}
+button.ghost{background:transparent;color:var(--maroon);border:1px solid var(--maroon)}
+button:disabled{opacity:.5}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--deep);color:#fff;padding:12px 16px;margin:0 -16px 16px;position:sticky;top:0;z-index:5}
+.bar b{font-size:1.05rem}
+.bar button{width:auto;min-height:36px;padding:4px 12px;background:transparent;border:1px solid var(--gold);font-size:.85rem}
+.cam{position:relative;background:#000;aspect-ratio:1;overflow:hidden;margin-bottom:12px}
+.cam video{width:100%;height:100%;object-fit:cover}
+.cam .frame{position:absolute;inset:18%;border:3px solid rgba(255,255,255,.8);border-radius:12px;pointer-events:none}
+.cam button{position:absolute;left:16px;right:16px;bottom:16px;width:auto}
+.check{display:flex;align-items:center;gap:10px;margin:0 0 16px}
+.check input{width:20px;height:20px;accent-color:var(--maroon)}
+.card{padding:20px;color:#fff;margin-bottom:16px;text-align:center}
+.card.ok{background:var(--ok)}.card.warn{background:var(--warn)}.card.bad{background:var(--bad)}
+.card .big{font-size:1.5rem;font-weight:700;line-height:1.2}
+.card .name{font-size:1.4rem;font-weight:700;margin:8px 0 4px;overflow-wrap:anywhere}
+.card .sub{opacity:.92}
+.step{display:flex;align-items:center;justify-content:center;gap:16px;margin:14px 0}
+.step button{width:52px;background:rgba(255,255,255,.2);font-size:1.5rem}
+.step b{font-size:2rem;min-width:48px}
+.card .go{background:#fff;color:var(--ok)}
+section.box{margin-top:24px}
+h2{font-size:1rem;color:var(--maroon);margin-bottom:8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;color:inherit;border:1px solid #e4d6d0;margin-bottom:8px;font-weight:400}
+.row small{color:#7a6068}
+.msg{font-size:.9rem;color:var(--bad);margin-top:8px}
+details{background:#fff;border:1px solid #e4d6d0;padding:12px 16px}
+summary{font-weight:600;color:var(--maroon);cursor:pointer}
+details form{margin-top:12px}
+</style>
+</head>
+<body>
+
+<main id="login">
+  <h1>Check-in Tamu</h1>
+  <form id="loginForm">
+    <label>PIN panitia<input id="pin" type="password" autocomplete="off" required></label>
+    <button>Masuk</button>
+    <p class="msg" id="loginMsg"></p>
+  </form>
+</main>
+
+<main id="app" hidden>
+  <div class="bar"><b id="counter">Masuk 0 dari 0 orang</b><button id="logout" type="button">Keluar</button></div>
+
+  <div class="cam">
+    <video id="video" playsinline muted></video>
+    <div class="frame"></div>
+    <button id="camBtn" type="button">Mulai kamera</button>
+  </div>
+  <canvas id="canvas" hidden></canvas>
+  <label class="check"><input type="checkbox" id="quick" checked> Mode cepat: langsung catat semua tamu yang ada di tiket</label>
+  <p class="msg" id="camMsg"></p>
+
+  <div id="result" hidden></div>
+
+  <section class="box">
+    <h2>Tamu tanpa QR? Cari nama</h2>
+    <input id="q" type="search" placeholder="Ketik minimal 2 huruf" autocomplete="off">
+    <div id="found" style="margin-top:10px"></div>
+  </section>
+
+  <section class="box">
+    <details>
+      <summary>Tamu dadakan (belum RSVP)</summary>
+      <form id="walkForm">
+        <label>Nama<input name="name" type="text" required maxlength="80"></label>
+        <label>Jumlah orang<input name="count" type="number" value="1" min="1" max="20" required></label>
+        <button>Tambah dan catat masuk</button>
+      </form>
+    </details>
+  </section>
+</main>
+
+<script src="config.js?v=3"></script>
+<script src="assets/jsQR.js?v=3"></script>
+<script src="checkin.js?v=3"></script>
+</body>
+</html>

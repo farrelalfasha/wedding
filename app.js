@@ -10,7 +10,8 @@ $$('.names').forEach(e => e.textContent = `${C.groom.short} & ${C.bride.short}`)
 
 // Photos load only if the file exists; otherwise the maroon gradient stays.
 $$('[data-bg]').forEach(e => {
-  const key = e.dataset.bg === 'hero' && innerWidth >= 700 ? 'heroWide' : e.dataset.bg;
+  const wide = e.dataset.bg + 'Wide';
+  const key = innerWidth >= 700 && C.media[wide] ? wide : e.dataset.bg;
   const src = C.media[key], img = new Image();
   img.onload = () => e.style.backgroundImage = `url("${src}")`;
   img.src = src;
@@ -94,9 +95,63 @@ if ('IntersectionObserver' in window) {
 }
 
 // Backend: Google Apps Script, or this browser only in preview mode
+// Entrance ticket: drawn as one image so guests can save or screenshot it.
+const TICKET_KEY = 'wedding_ticket';
+let myTicket = '';
+try { myTicket = localStorage.getItem(TICKET_KEY) || ''; } catch (e) { /* storage blocked */ }
+let shownKey = '', ticketJob = Promise.resolve();
+
+async function drawTicket(t) {
+  try {
+    await Promise.all([document.fonts.load('500 26px Cinzel'), document.fonts.load('400 64px "Great Vibes"'), document.fonts.load('300 22px Jost')]);
+  } catch (e) { /* fall back to system fonts */ }
+  const W = 640, H = 960, cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const x = cv.getContext('2d');
+  const bg = x.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#6b1427'); bg.addColorStop(1, '#2e0711');
+  x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  x.strokeStyle = '#c7a46c'; x.lineWidth = 3; x.strokeRect(24, 24, W - 48, H - 48);
+  x.textAlign = 'center';
+  const text = (s, y, font, color) => { x.font = font; x.fillStyle = color || '#fff'; x.fillText(s, W / 2, y); };
+  text('ENTRANCE TICKET', 92, '500 26px Cinzel, serif', '#c7a46c');
+  text(`${C.groom.short} & ${C.bride.short}`, 172, '400 64px "Great Vibes", cursive');
+  text(C.dateText, 228, '300 26px Jost, sans-serif');
+  text(`${C.timeText} · ${C.venue}`, 264, '300 22px Jost, sans-serif');
+  const qr = qrcode(0, 'M'); qr.addData('WED:' + t.code); qr.make();
+  const n = qr.getModuleCount(), cell = Math.floor(300 / n), px = cell * n;
+  const PW = 420, py = 285, ox = (W - px) / 2, oy = py + (PW - px) / 2;   // white margin of 4+ modules around the QR
+  x.fillStyle = '#fff'; x.fillRect((W - PW) / 2, py, PW, PW);
+  x.fillStyle = '#2e0711';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) x.fillRect(ox + c * cell, oy + r * cell, cell, cell);
+  text(t.code, 744, '500 24px Cinzel, serif', '#c7a46c');
+  let size = 40;
+  x.font = `500 ${size}px Cinzel, serif`;
+  while (x.measureText(t.name).width > W - 110 && size > 20) { size -= 2; x.font = `500 ${size}px Cinzel, serif`; }
+  text(t.name, 800, `500 ${size}px Cinzel, serif`);
+  text(`${t.pax} ${t.pax > 1 ? 'guests' : 'guest'}`, 848, '300 28px Jost, sans-serif', '#c7a46c');
+  text('Please show this QR code at the entrance', 910, '300 20px Jost, sans-serif', 'rgba(255,255,255,.7)');
+  return cv.toDataURL('image/png');
+}
+async function showTicket(t) {
+  const key = [t.code, t.name, t.pax].join('|');
+  if (key === shownKey) return;
+  shownKey = key;
+  const url = await drawTicket(t);
+  $('#ticketImg').src = url; $('#ticketSave').href = url;
+  $('#ticketBox').hidden = false;
+  myTicket = t.code;
+  try { localStorage.setItem(TICKET_KEY, t.code); } catch (e) { /* storage blocked */ }
+}
+function hideTicket() {
+  shownKey = ''; myTicket = ''; $('#ticketBox').hidden = true;
+  try { localStorage.removeItem(TICKET_KEY); } catch (e) { /* storage blocked */ }
+}
+function syncTicket(t) { ticketJob = t && t.code ? showTicket(t) : (myTicket ? Promise.resolve(hideTicket()) : Promise.resolve()); }
+
 const demo = !C.apiUrl;
 $('#demo').hidden = !demo;
-const store = { wishes: [], claims: {} };
+const store = { wishes: [], claims: {}, ticket: null };
 async function api(body) {
   if (demo) {
     if (body?.action === 'rsvp' && body.message) store.wishes.unshift({ name: body.name, message: body.message });
@@ -105,10 +160,11 @@ async function api(body) {
       if ((store.claims[g.id] || 0) >= g.max) return { ok: false, error: 'FULL' };
       store.claims[g.id] = (store.claims[g.id] || 0) + 1;
     }
-    return { ok: true, wishes: store.wishes, gifts: C.gifts.map(g => ({ ...g, taken: store.claims[g.id] || 0 })) };
+    if (body?.action === 'rsvp') store.ticket = body.attendance === 'Attending' ? { code: 'TDEMO00000000', name: body.name, pax: Number(body.pax) || 1 } : null;
+    return { ok: true, ticket: store.ticket || null, wishes: store.wishes, gifts: C.gifts.map(g => ({ ...g, taken: store.claims[g.id] || 0 })) };
   }
   // text/plain avoids a CORS preflight, which Apps Script cannot answer
-  const res = await fetch(body ? C.apiUrl : `${C.apiUrl}?t=${Date.now()}&g=${encodeURIComponent(code)}`,
+  const res = await fetch(body ? C.apiUrl : `${C.apiUrl}?_=${Date.now()}&g=${encodeURIComponent(code)}&t=${encodeURIComponent(myTicket)}`,
     body ? { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ ...body, code }) } : {});
   return res.json();
 }
@@ -137,7 +193,7 @@ function render(data) {
   }));
 }
 async function refresh() {
-  try { const data = await api(); if (data.ok) render(data); } catch (e) { /* retry on next poll */ }
+  try { const data = await api(); if (data.ok) { render(data); syncTicket(data.ticket); } } catch (e) { /* retry on next poll */ }
 }
 refresh();
 setInterval(() => { if (!document.hidden) refresh(); }, 15000);
@@ -149,6 +205,7 @@ async function send(form, body, success) {
   try {
     const data = await api(body);
     if (data.gifts) render(data);
+    if (data.ok && body.action === 'rsvp') syncTicket(data.ticket);
     if (!data.ok) {
       status.textContent = data.error === 'FULL' ? 'Sorry, someone just chose this gift. Please pick another.'
         : data.error === 'DUPLICATE' ? 'You have already chosen this gift.' : 'Not saved. Please try again.';
@@ -164,8 +221,14 @@ async function send(form, body, success) {
 let rsvpId = uid();
 $('#form').onsubmit = async e => {
   e.preventDefault();
-  const form = e.target, body = { ...Object.fromEntries(new FormData(form)), action: 'rsvp', requestId: rsvpId };
-  if (await send(form, body, 'Thank you! Your RSVP has been received.')) { form.reset(); showPax(); rsvpId = uid(); }
+  const form = e.target, body = { ...Object.fromEntries(new FormData(form)), action: 'rsvp', requestId: rsvpId, ticket: myTicket };
+  const attending = body.attendance === 'Attending';
+  const ok = await send(form, body, attending ? 'Thank you! Your RSVP has been received. Your entrance ticket is below.' : 'Thank you! Your RSVP has been received.');
+  if (ok) {
+    form.reset(); showPax(); rsvpId = uid();
+    await ticketJob;
+    if (attending) $('#ticketBox').scrollIntoView({ behavior: 'smooth' });
+  }
 };
 
 let claim = {};

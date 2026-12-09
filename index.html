@@ -10,7 +10,7 @@
 <meta property="og:description" content="Sunday, 31 January 2027 · The Gaia Hotel Bandung">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&family=Great+Vibes&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=2">
+<link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body class="locked">
 
@@ -93,6 +93,13 @@
     </form>
   </section>
 
+  <section class="wrap ticket-box" id="ticketBox" hidden>
+    <h2>Your Entrance Ticket</h2>
+    <p class="intro">Please show this QR code at the entrance. Save the image to your phone so it is easy to find.</p>
+    <img id="ticketImg" alt="Entrance ticket with QR code">
+    <a class="btn solid" id="ticketSave" download="wedding-ticket.png">Save Ticket</a>
+  </section>
+
   <section class="wrap reveal">
     <h2>Wedding Wishes</h2>
     <div id="wishes" aria-live="polite"></div>
@@ -142,7 +149,8 @@
 <audio id="audio" loop preload="none"></audio>
 <p id="demo" hidden>Preview mode: responses are not saved</p>
 
-<script src="config.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="config.js?v=3"></script>
+<script src="assets/qrcode.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

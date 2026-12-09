@@ -103,3 +103,7 @@ input[type=checkbox]{display:inline-block!important;padding:0!important;margin:0
 #money{max-width:380px;margin:-20px auto 36px;color:var(--maroon)}
 #money .solid{width:100%}
 input:disabled{opacity:.4}
+/* entrance ticket */
+.ticket-box{text-align:center;padding-top:40px}
+#ticketImg{display:block;width:min(100%,320px);margin:0 auto 20px;box-shadow:0 10px 30px rgba(58,10,21,.3)}
+.ticket-box .btn{text-decoration:none}

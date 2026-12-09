@@ -24,6 +24,7 @@ window.WEDDING = {
   // Put files in the assets folder using these names.
   media: {
     cover: "assets/cover.jpg",
+    coverWide: "assets/cover-wide.jpg",
     hero: "assets/hero.jpg",
     heroWide: "assets/hero-wide.jpg",
     groom: "assets/groom.jpg",

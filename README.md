@@ -50,3 +50,22 @@ Personal link per guest: add `?to=Ade%20Fitriyani` to the URL.
 - Anyone opening the plain website address can only choose 1 pax.
 - RSVP tab now records Pax (0 = not attending). Money Gifts tab records confirmations (name or Anonymous, no amount).
 - Front photo: replace assets/cover.jpg (opening screen) or assets/hero.jpg (first page after opening; assets/hero-wide.jpg on laptops).
+
+## QR e-ticket and check-in
+**For guests:** after sending an RSVP as "Attending", the guest sees an Entrance Ticket with a QR code. Guests who open their personal link see the ticket again at any time. Not Attending = no ticket.
+
+**Before the event (once):**
+1. Apps Script: paste the new Code.gs, run `setup`, then Deploy > Manage deployments > pencil > Version: New version.
+2. In the Google Sheet (refresh the page): menu **Wedding > Set staff PIN** and choose a PIN of 6+ characters. Give it only to the check-in staff.
+3. Menu **Wedding > Clear test data** removes all test submissions (RSVP, Gift Claims, Money Gifts). Guests and Gifts tabs are kept.
+
+**On the day:** staff open `https://farrelalfasha.github.io/wedding/checkin.html` on their phones, enter the PIN, tap "Mulai kamera" and scan each QR.
+- Green = welcome. Yellow = already checked in. Red = unknown ticket.
+- Untick "Mode cepat" to choose how many people of a ticket come in (for example 2 of 3).
+- No QR: search the guest name. Not on the list: use "Tamu dadakan".
+- Live totals are in the Dashboard tab. Every scan is recorded in the RSVP tab (Checked-in Pax, Check-in Time).
+- After 8 wrong PINs the page locks for 10 minutes. Menu **Wedding > Unlock check-in** opens it again.
+- Backup: print the RSVP tab (Attending) before the event.
+
+## Photos
+- assets/cover.jpg: opening screen on phones (portrait). assets/cover-wide.jpg: same screen on laptops (landscape).
