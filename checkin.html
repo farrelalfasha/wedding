@@ -25,8 +25,6 @@ button:disabled{opacity:.5}
 .cam video{width:100%;height:100%;object-fit:cover}
 .cam .frame{position:absolute;inset:18%;border:3px solid rgba(255,255,255,.8);border-radius:12px;pointer-events:none}
 .cam button{position:absolute;left:16px;right:16px;bottom:16px;width:auto}
-.check{display:flex;align-items:center;gap:10px;margin:0 0 16px}
-.check input{width:20px;height:20px;accent-color:var(--maroon)}
 .card{padding:20px;color:#fff;margin-bottom:16px;text-align:center}
 .card.ok{background:var(--ok)}.card.warn{background:var(--warn)}.card.bad{background:var(--bad)}
 .card .big{font-size:1.5rem;font-weight:700;line-height:1.2}
@@ -38,9 +36,17 @@ button:disabled{opacity:.5}
 .card .go{background:#fff;color:var(--ok)}
 section.box{margin-top:24px}
 h2{font-size:1rem;color:var(--maroon);margin-bottom:8px}
+.chips{display:flex;gap:8px;margin:10px 0}
+.chips button{min-height:36px;padding:4px 10px;font-size:.85rem;background:transparent;color:var(--maroon);border:1px solid var(--maroon);font-weight:500}
+.chips button.on{background:var(--maroon);color:#fff}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;color:inherit;border:1px solid #e4d6d0;margin-bottom:8px;font-weight:400}
+.row .who{display:flex;flex-direction:column;min-width:0}
+.row .who b{font-weight:600;overflow-wrap:anywhere}
 .row small{color:#7a6068}
+.row .cnt{white-space:nowrap;font-weight:600;color:var(--maroon)}
+.row.dim{opacity:.55}
 .msg{font-size:.9rem;color:var(--bad);margin-top:8px}
+.info{font-size:.85rem;color:#7a6068;margin:4px 0 8px}
 details{background:#fff;border:1px solid #e4d6d0;padding:12px 16px}
 summary{font-weight:600;color:var(--maroon);cursor:pointer}
 details form{margin-top:12px}
@@ -66,20 +72,25 @@ details form{margin-top:12px}
     <button id="camBtn" type="button">Mulai kamera</button>
   </div>
   <canvas id="canvas" hidden></canvas>
-  <label class="check"><input type="checkbox" id="quick" checked> Mode cepat: langsung catat semua tamu yang ada di tiket</label>
   <p class="msg" id="camMsg"></p>
 
   <div id="result" hidden></div>
 
   <section class="box">
-    <h2>Tamu tanpa QR? Cari nama</h2>
-    <input id="q" type="search" placeholder="Ketik minimal 2 huruf" autocomplete="off">
-    <div id="found" style="margin-top:10px"></div>
+    <h2>Daftar tamu</h2>
+    <input id="q" type="search" placeholder="Cari nama tamu" autocomplete="off">
+    <div class="chips" id="chips">
+      <button type="button" data-f="all" class="on">Semua</button>
+      <button type="button" data-f="todo">Belum masuk</button>
+      <button type="button" data-f="done">Sudah masuk</button>
+    </div>
+    <p class="info" id="listInfo"></p>
+    <div id="found"></div>
   </section>
 
   <section class="box">
     <details>
-      <summary>Tamu dadakan (belum RSVP)</summary>
+      <summary>Tamu dadakan (tidak ada di daftar)</summary>
       <form id="walkForm">
         <label>Nama<input name="name" type="text" required maxlength="80"></label>
         <label>Jumlah orang<input name="count" type="number" value="1" min="1" max="20" required></label>
@@ -89,8 +100,8 @@ details form{margin-top:12px}
   </section>
 </main>
 
-<script src="config.js?v=3"></script>
-<script src="assets/jsQR.js?v=3"></script>
-<script src="checkin.js?v=3"></script>
+<script src="config.js?v=4"></script>
+<script src="assets/jsQR.js?v=4"></script>
+<script src="checkin.js?v=4"></script>
 </body>
 </html>

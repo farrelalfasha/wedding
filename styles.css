@@ -107,3 +107,7 @@ input:disabled{opacity:.4}
 .ticket-box{text-align:center;padding-top:40px}
 #ticketImg{display:block;width:min(100%,320px);margin:0 auto 20px;box-shadow:0 10px 30px rgba(58,10,21,.3)}
 .ticket-box .btn{text-decoration:none}
+/* WhatsApp field and gift toggle */
+.note{display:block;margin-top:4px;font-size:.75rem;font-weight:300;color:var(--rose)}
+.center{text-align:center}
+#giftBox{margin-top:36px}

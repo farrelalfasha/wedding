@@ -38,6 +38,7 @@ async function login(value) {
   if (!data.ok) { pin = ''; try { sessionStorage.removeItem('checkin_pin'); } catch (e) { /* ignore */ } throw new Error(errors[data.error] || 'Gagal masuk.'); }
   try { sessionStorage.setItem('checkin_pin', pin); } catch (e) { /* ignore */ }
   $('#login').hidden = true; $('#app').hidden = false;
+  reload();
 }
 $('#loginForm').onsubmit = async e => {
   e.preventDefault();
@@ -55,7 +56,8 @@ function show(kind, big, guest, extra) {
   card.append(el('div', 'big', big));
   if (guest) {
     card.append(el('div', 'name', guest.name));
-    card.append(el('div', 'sub', `${guest.pax} orang${guest.walkin ? ' · tamu dadakan' : ''}`));
+    const label = LABEL[guest.category] || '';
+    card.append(el('div', 'sub', `${guest.pax} orang${label && guest.category !== 'Digital' ? ' · ' + label : ''}`));
   }
   if (extra) card.append(...[].concat(extra));
   result.append(card); result.hidden = false;
@@ -64,11 +66,13 @@ function show(kind, big, guest, extra) {
 function showError(data) {
   beep(false);
   if (data.error === 'BAD_PIN' || data.error === 'LOCKED' || data.error === 'NO_PIN') { show('bad', errors[data.error]); return; }
-  show('bad', 'TIKET TIDAK VALID', null, el('div', 'sub', 'Kode tidak dikenal atau tamu tidak hadir. Coba cari nama tamu.'));
+  show('bad', 'TIKET TIDAK VALID', null, el('div', 'sub', 'Kode tidak dikenal atau tamu tidak hadir. Coba cari nama tamu di daftar.'));
 }
-function showAlready(g) {
+// Every person on the ticket is already counted (by scan or from the list): the QR is refused.
+function showAlready(g, scanned) {
   beep(false);
-  show('warn', 'SUDAH CHECK-IN', g, el('div', 'sub', `Masuk ${g.checked} dari ${g.pax} orang${g.time ? ' sejak ' + g.time : ''}`));
+  show('warn', scanned ? 'QR DITOLAK' : 'SUDAH MASUK SEMUA', g,
+    el('div', 'sub', `Semua ${g.pax} orang sudah tercatat masuk${g.time ? ' sejak ' + g.time : ''}`));
 }
 function showOk(data) {
   beep(true);
@@ -76,7 +80,7 @@ function showOk(data) {
   show('ok', 'SILAKAN MASUK', g, el('div', 'sub', `${data.added} orang dicatat masuk${g.remaining ? ` · sisa ${g.remaining} belum datang` : ''}`));
 }
 
-// Card with a counter, used when the staff wants to choose how many people came in.
+// Staff always choose how many people come in. The count starts at everyone still outside.
 function showStepper(g) {
   let n = g.remaining;
   const num = el('b', '', String(n));
@@ -89,11 +93,13 @@ function showStepper(g) {
   go.onclick = async () => {
     go.disabled = true;
     try {
-      const data = await call({ action: 'checkin', code: g.code, count: n, requestId: uid() });
-      data.ok ? (data.status === 'OK' ? showOk(data) : showAlready(data.guest)) : showError(data);
-    } catch (e) { show('bad', 'Tidak ada koneksi. Coba lagi.'); }
+      const data = await call({ action: 'mark', ref: g.ref, count: n, requestId: uid() });
+      data.ok ? (data.status === 'OK' ? showOk(data) : showAlready(data.guest, false)) : showError(data);
+      reload();
+    } catch (e) { go.disabled = false; show('bad', 'Tidak ada koneksi. Coba lagi.'); }
   };
-  show('ok', 'Tiket valid', g, [el('div', 'sub', `Sudah masuk ${g.checked} dari ${g.pax} orang`), row, go]);
+  const note = g.rsvp === 'Belum RSVP' ? 'Belum RSVP · dicatat sebagai hadir' : g.rsvp === 'RSVP tidak hadir' ? 'RSVP tidak hadir · dicatat sebagai hadir' : '';
+  show('ok', 'Tiket valid', g, [el('div', 'sub', `Sudah masuk ${g.checked} dari ${g.pax} orang`), ...(note ? [el('div', 'sub', note)] : []), row, go]);
 }
 
 // ---------- scanning ----------
@@ -103,14 +109,8 @@ async function onScan(text) {
   busy = true;
   try {
     if (!text.startsWith('WED:')) { showError({ error: 'INVALID' }); return; }
-    const code = text.slice(4);
-    if ($('#quick').checked) {
-      const data = await call({ action: 'checkin', code, requestId: uid() });
-      data.ok ? (data.status === 'OK' ? showOk(data) : showAlready(data.guest)) : showError(data);
-    } else {
-      const data = await call({ action: 'lookup', code });
-      data.ok ? (data.status === 'OK' ? showStepper(data.guest) : showAlready(data.guest)) : showError(data);
-    }
+    const data = await call({ action: 'lookup', code: text.slice(4) });
+    data.ok ? (data.status === 'OK' ? showStepper(data.guest) : showAlready(data.guest, true)) : showError(data);
   } catch (e) {
     show('bad', 'Tidak ada koneksi. Coba scan lagi.'); lastCam = '';
   } finally { busy = false; }
@@ -126,7 +126,7 @@ function loop() {
     const img = ctx.getImageData(0, 0, w, h);
     const hit = window.jsQR(img.data, w, h, { inversionAttempts: 'dontInvert' });
     if (hit && hit.data) {
-      // A ticket that stays in front of the camera is counted once; it counts again after it has left the view.
+      // A ticket that stays in front of the camera is read once; it is read again after it has left the view.
       const now = Date.now(), same = hit.data === lastCam && now - lastSeen < 2500;
       lastCam = hit.data; lastSeen = now;
       if (!same) onScan(hit.data);
@@ -142,31 +142,52 @@ async function startCamera() {
     $('#camBtn').hidden = true; loop();
   } catch (e) {
     stream = null;
-    $('#camMsg').textContent = 'Kamera tidak bisa dibuka. Izinkan akses kamera di browser, atau pakai pencarian nama di bawah.';
+    $('#camMsg').textContent = 'Kamera tidak bisa dibuka. Izinkan akses kamera di browser, atau pakai daftar tamu di bawah.';
   }
 }
 function stopCamera() { clearTimeout(timer); if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; }
 $('#camBtn').onclick = startCamera;
 
-// ---------- search by name ----------
-let searchTimer = 0, searchSeq = 0;
-$('#q').oninput = e => {
-  clearTimeout(searchTimer);
-  const q = e.target.value.trim(), seq = ++searchSeq;
-  if (q.length < 2) { $('#found').replaceChildren(); return; }
-  searchTimer = setTimeout(async () => {
-    try {
-      const data = await call({ action: 'search', q });
-      if (seq !== searchSeq || !data.ok) return;
-      $('#found').replaceChildren(...(data.guests.length ? data.guests.map(g => {
-        const b = el('button', 'row'); b.type = 'button';
-        b.append(el('span', '', g.name), el('small', '', `${g.checked}/${g.pax} masuk`));
-        b.onclick = () => g.remaining > 0 ? showStepper(g) : showAlready(g);
-        return b;
-      }) : [el('p', 'msg', 'Nama tidak ditemukan. Gunakan form tamu dadakan di bawah.')]));
-    } catch (err) { $('#found').replaceChildren(el('p', 'msg', 'Tidak ada koneksi.')); }
-  }, 300);
+// ---------- guest list ----------
+// Everyone on the Guests tab (including VVIP and Sesepuh), plus website RSVPs and walk-ins.
+const LABEL = { Digital: 'Digital', VVIP: 'VVIP', Sesepuh: 'Sesepuh', RSVP: 'RSVP situs', 'Walk-in': 'Dadakan' };
+const SHOW_MAX = 150;
+let people = [], filter = 'all', loadSeq = 0;
+
+async function reload() {
+  const seq = ++loadSeq;
+  try {
+    const data = await call({ action: 'list' });
+    if (seq !== loadSeq || !data.ok) return;
+    people = data.guests; renderList();
+  } catch (e) { $('#listInfo').textContent = 'Daftar belum bisa dimuat. Periksa koneksi.'; }
+}
+function renderList() {
+  const q = $('#q').value.trim().toLowerCase();
+  const rows = people.filter(g => (!q || g.name.toLowerCase().includes(q))
+    && (filter === 'all' || (filter === 'todo' ? g.remaining > 0 : g.checked > 0)));
+  $('#listInfo').textContent = rows.length > SHOW_MAX
+    ? `Menampilkan ${SHOW_MAX} dari ${rows.length} tamu. Ketik nama untuk mempersempit.` : `${rows.length} tamu`;
+  $('#found').replaceChildren(...(rows.length ? rows.slice(0, SHOW_MAX).map(g => {
+    const b = el('button', g.remaining ? 'row' : 'row dim'); b.type = 'button';
+    const who = el('span', 'who');
+    const meta = [LABEL[g.category] || g.category, g.category === 'Digital' ? g.rsvp : ''].filter(Boolean).join(' · ');
+    who.append(el('b', '', g.name), el('small', '', meta));
+    b.append(who, el('span', 'cnt', `${g.checked}/${g.pax} masuk`));
+    b.onclick = () => g.remaining > 0 ? showStepper(g) : showAlready(g, false);
+    return b;
+  }) : [el('p', 'msg', people.length ? 'Tidak ada yang cocok. Untuk tamu baru, pakai form tamu dadakan di bawah.' : 'Belum ada tamu di daftar.')]));
+}
+$('#q').oninput = renderList;
+$('#chips').onclick = e => {
+  const f = e.target.dataset && e.target.dataset.f;
+  if (!f) return;
+  filter = f;
+  document.querySelectorAll('#chips button').forEach(b => b.classList.toggle('on', b.dataset.f === f));
+  renderList();
 };
+// Other staff phones record people too, so the list is refreshed now and then.
+setInterval(() => { if (!document.hidden && !$('#app').hidden && !busy) reload(); }, 30000);
 
 // ---------- walk-in ----------
 let walkId = uid();
@@ -175,7 +196,7 @@ $('#walkForm').onsubmit = async e => {
   const f = e.target, btn = f.querySelector('button'); btn.disabled = true;
   try {
     const data = await call({ action: 'walkin', name: f.name.value, count: f.count.value, requestId: walkId });
-    if (data.ok) { showOk(data); f.reset(); f.count.value = 1; walkId = uid(); } else showError(data);
+    if (data.ok) { showOk(data); f.reset(); f.count.value = 1; walkId = uid(); reload(); } else showError(data);
   } catch (err) { show('bad', 'Tidak ada koneksi. Coba lagi.'); } finally { btn.disabled = false; }
 };
 

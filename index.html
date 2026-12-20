@@ -10,7 +10,7 @@
 <meta property="og:description" content="Sunday, 31 January 2027 · The Gaia Hotel Bandung">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&family=Great+Vibes&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=3">
+<link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body class="locked">
 
@@ -86,6 +86,10 @@
         <label class="radio"><input type="radio" name="attendance" value="Not Attending"> Not Attending</label>
       </fieldset>
       <label id="paxRow" hidden>Number of guests (pax)<select name="pax"><option value="1">1</option></select></label>
+      <label id="phoneRow" hidden>WhatsApp number
+        <input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="0812 3456 7890">
+        <small class="note">Your number is only used to send event reminders.</small>
+      </label>
       <label>Wishes &amp; messages<textarea name="message" rows="4" maxlength="500"></textarea></label>
       <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <button class="btn solid">Submit</button>
@@ -108,22 +112,25 @@
   <section class="wrap reveal">
     <h2>Wanna give us some gifts?</h2>
     <p class="intro">Your presence is the most precious gift. If you wish to give more, here are a few ideas.</p>
-    <div class="bank">
-      <span data-text="bank.name"></span>
-      <b data-text="bank.number"></b>
-      <span data-text="bank.holder"></span>
-      <button class="btn" id="copy" type="button">Copy Number</button>
-    </div>
-    <form id="money">
-      <label class="radio"><input type="checkbox" id="sent"> I am sending a money gift</label>
-      <div id="moneyFields" hidden>
-        <label>Your name<input name="name" required maxlength="80"></label>
-        <label class="radio"><input type="checkbox" name="anonymous"> Send as Anonymous</label>
-        <button class="btn solid">Confirm</button>
+    <div class="center"><button class="btn solid" id="giftToggle" type="button" aria-expanded="false" aria-controls="giftBox">Send a gift</button></div>
+    <div id="giftBox" hidden>
+      <div class="bank">
+        <span data-text="bank.name"></span>
+        <b data-text="bank.number"></b>
+        <span data-text="bank.holder"></span>
+        <button class="btn" id="copy" type="button">Copy Number</button>
       </div>
-      <p class="status" role="status"></p>
-    </form>
-    <div id="gifts"></div>
+      <form id="money">
+        <label class="radio"><input type="checkbox" id="sent"> I am sending a money gift</label>
+        <div id="moneyFields" hidden>
+          <label>Your name<input name="name" required maxlength="80"></label>
+          <label class="radio"><input type="checkbox" name="anonymous"> Send as Anonymous</label>
+          <button class="btn solid">Confirm</button>
+        </div>
+        <p class="status" role="status"></p>
+      </form>
+      <div id="gifts"></div>
+    </div>
   </section>
 
   <footer class="photo" data-bg="closing">
@@ -149,8 +156,8 @@
 <audio id="audio" loop preload="none"></audio>
 <p id="demo" hidden>Preview mode: responses are not saved</p>
 
-<script src="config.js?v=3"></script>
-<script src="assets/qrcode.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="config.js?v=4"></script>
+<script src="assets/qrcode.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

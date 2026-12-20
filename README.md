@@ -60,12 +60,32 @@ Personal link per guest: add `?to=Ade%20Fitriyani` to the URL.
 3. Menu **Wedding > Clear test data** removes all test submissions (RSVP, Gift Claims, Money Gifts). Guests and Gifts tabs are kept.
 
 **On the day:** staff open `https://farrelalfasha.github.io/wedding/checkin.html` on their phones, enter the PIN, tap "Mulai kamera" and scan each QR.
-- Green = welcome. Yellow = already checked in. Red = unknown ticket.
-- Untick "Mode cepat" to choose how many people of a ticket come in (for example 2 of 3).
-- No QR: search the guest name. Not on the list: use "Tamu dadakan".
+- Green = welcome. Yellow = every person is already recorded (the QR is refused). Red = unknown ticket.
+- After every scan the staff choose how many people come in (for example 2 of 3). The rest can use the same QR later.
+- The guest list under the camera holds everyone on the Guests tab (including VVIP and Sesepuh), website RSVPs and walk-ins. Search a name, tap it, choose how many people came in. Scans and the list share one count per guest.
+- Not on the list at all: use "Tamu dadakan".
 - Live totals are in the Dashboard tab. Every scan is recorded in the RSVP tab (Checked-in Pax, Check-in Time).
 - After 8 wrong PINs the page locks for 10 minutes. Menu **Wedding > Unlock check-in** opens it again.
 - Backup: print the RSVP tab (Attending) before the event.
 
 ## Photos
 - assets/cover.jpg: opening screen on phones (portrait). assets/cover-wide.jpg: same screen on laptops (landscape).
+
+## December 2026 update
+**Update steps (once):**
+1. Apps Script: paste the new `apps-script/Code.gs`, run `setup` (Google asks for new permissions: allow), then Deploy > Manage deployments > pencil > Version: New version.
+2. Upload all website files to GitHub (index.html, app.js, styles.css, checkin.html, checkin.js, config.js and `assets/`).
+3. Sheet: Guests tab now has Category (Digital, VVIP, Sesepuh; empty = Digital), Checked-in Pax and Check-in Time. RSVP tab has a new WhatsApp column. The Dashboard formulas are updated by `setup`.
+
+**VVIP and Sesepuh:** set Category in the Guests tab, then Wedding > Create guest links. They get no link and no QR. They appear in the check-in list with the pax from Max Pax (up to 20; Digital guests stay 1 to 3). Their check-in count is stored in the Guests tab.
+
+**Gifts:** bank number, money gift confirmation and wishlist appear only after a guest taps "Send a gift".
+
+**WhatsApp number:** asked in the RSVP form (only when Attending, optional) and stored as 628xx. The note below the field is in `index.html` (class `note`).
+
+**Reminder (24 January 2027, 09.00 WIB, Indonesian):**
+- Only guests who are Attending and gave a number. The text is in the Settings tab, cell B2. Use `{name}`, `{pax}` and `{ticket_link}`.
+- The reminder link opens the guest's QR ticket (`?t=TICKET`), also on a new phone.
+- Sending goes through a WhatsApp gateway (Fonnte, fonnte.com), because Apps Script cannot send WhatsApp by itself. Steps: create a Fonnte account and connect a WhatsApp number, then Wedding > Reminder > Set WhatsApp token, Send a test message, Preview recipients, and Schedule reminder.
+- Without a gateway: the Reminders tab lists every message with a "Manual Link" that opens WhatsApp ready to send.
+- Messages are sent one by one with a pause, and nobody gets it twice (see Status in the Reminders tab). If something fails, Google emails the script owner and the row says Failed.

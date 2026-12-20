@@ -84,8 +84,24 @@ function setPax(max) {
   pax.replaceChildren(...Array.from({ length: max }, (_, i) => new Option(i + 1, i + 1)));
   pax.value = Math.min(chosen || 1, max);
 }
-const showPax = () => $('#paxRow').hidden = $('#form [name=attendance]:checked')?.value !== 'Attending';
+const showPax = () => {
+  const on = $('#form [name=attendance]:checked')?.value === 'Attending';
+  $('#paxRow').hidden = !on; $('#phoneRow').hidden = !on;
+};
 $$('#form [name=attendance]').forEach(r => r.onchange = showPax);
+
+// WhatsApp number: tidied to 628xx here and again on the server. '' = empty, null = not an Indonesian mobile number.
+function normPhone(raw) {
+  let s = String(raw || '').replace(/\D/g, '');
+  if (!s) return '';
+  if (s.startsWith('00')) s = s.slice(2);
+  if (s.startsWith('620')) s = '62' + s.slice(3);
+  else if (s.startsWith('0')) s = '62' + s.slice(1);
+  else if (s.startsWith('8')) s = '62' + s;
+  return /^628\d{7,12}$/.test(s) ? s : null;
+}
+const phoneField = $('#form [name=phone]');
+phoneField.onblur = () => { const n = normPhone(phoneField.value); if (n) phoneField.value = n; };
 
 // Fade-in
 if ('IntersectionObserver' in window) {
@@ -97,8 +113,8 @@ if ('IntersectionObserver' in window) {
 // Backend: Google Apps Script, or this browser only in preview mode
 // Entrance ticket: drawn as one image so guests can save or screenshot it.
 const TICKET_KEY = 'wedding_ticket';
-let myTicket = '';
-try { myTicket = localStorage.getItem(TICKET_KEY) || ''; } catch (e) { /* storage blocked */ }
+let myTicket = (params.get('t') || '').trim().toUpperCase().slice(0, 20);   // reminder links open the ticket with ?t=
+try { myTicket = myTicket || localStorage.getItem(TICKET_KEY) || ''; } catch (e) { /* storage blocked */ }
 let shownKey = '', ticketJob = Promise.resolve();
 
 async function drawTicket(t) {
@@ -208,7 +224,8 @@ async function send(form, body, success) {
     if (data.ok && body.action === 'rsvp') syncTicket(data.ticket);
     if (!data.ok) {
       status.textContent = data.error === 'FULL' ? 'Sorry, someone just chose this gift. Please pick another.'
-        : data.error === 'DUPLICATE' ? 'You have already chosen this gift.' : 'Not saved. Please try again.';
+        : data.error === 'DUPLICATE' ? 'You have already chosen this gift.'
+        : data.error === 'PHONE' ? 'Please check your WhatsApp number, for example 0812 3456 7890.' : 'Not saved. Please try again.';
       return false;
     }
     status.textContent = success; return true;
@@ -223,6 +240,12 @@ $('#form').onsubmit = async e => {
   e.preventDefault();
   const form = e.target, body = { ...Object.fromEntries(new FormData(form)), action: 'rsvp', requestId: rsvpId, ticket: myTicket };
   const attending = body.attendance === 'Attending';
+  const phone = attending ? normPhone(body.phone) : '';
+  if (phone === null) {
+    form.querySelector('.status').textContent = 'Please check your WhatsApp number, for example 0812 3456 7890.';
+    phoneField.focus(); return;
+  }
+  body.phone = phone;
   const ok = await send(form, body, attending ? 'Thank you! Your RSVP has been received. Your entrance ticket is below.' : 'Thank you! Your RSVP has been received.');
   if (ok) {
     form.reset(); showPax(); rsvpId = uid();
@@ -261,6 +284,11 @@ money.onsubmit = async e => {
   if (await send(money, body, 'Thank you so much for your kindness!')) {
     $('#sent').checked = false; $('#moneyFields').hidden = true; moneyId = uid();
   }
+};
+
+// Bank details, money gift and wishlist stay hidden until the guest asks for them.
+$('#giftToggle').onclick = e => {
+  $('#giftBox').hidden = false; e.currentTarget.hidden = true; e.currentTarget.setAttribute('aria-expanded', 'true');
 };
 
 $('#copy').onclick = async e => {
