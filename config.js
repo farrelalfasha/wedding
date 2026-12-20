@@ -39,7 +39,7 @@ window.WEDDING = {
 
   // Used in preview mode only. Once connected, edit gifts in the "Gifts" tab of your Google Sheet.
   gifts: [
-    { id: "bedcover", name: "Bed Cover Set", max: 4, image: "assets/bedcover.jpeg" },
+    { id: "bedcover", name: "Bed Cover Set", max: 4, image: "" },
     { id: "pillow", name: "Pillow Set", max: 2, image: "" },
     { id: "lamp", name: "Standing Lamp", max: 2, image: "" },
     { id: "kettle", name: "Electric Kettle", max: 1, image: "" },
