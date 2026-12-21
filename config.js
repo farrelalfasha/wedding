@@ -12,12 +12,12 @@ window.WEDDING = {
   dateText: "Sunday, 31 January 2027",
   timeText: "11.00 WIB",
 
-  venue: "The Gaia Hotel Bandung",
+  venue: "Edelweiss Ballroom at The Gaia Hotel",
   address: "Jl. Dr. Setiabudi No. 430, Bandung 40143",
   mapsQuery: "The Gaia Hotel Bandung",
 
-  calendarTitle: "The Wedding of Farrel & Davina",
-  calendarDescription: "With joy, we invite you to celebrate the wedding of Tubagus Farrel Al Fasha and Davina Sydney Aisha.",
+  calendarTitle: "The Wedding of Sydney & Alfasha",
+  calendarDescription: "With joy, we invite you to celebrate the wedding of Davina Sydney Aisha and Tubagus Farrel Al Fasha.",
 
   bank: { name: "BCA", number: "2330526346", holder: "Davina Sydney Aisha" },
 
