@@ -107,12 +107,19 @@
 <script>
 (() => {
   const C = window.WEDDING || {};
-  const $ = s => document.querySelector(s); const $$ = s => Array.from(document.querySelectorAll(s));
+  const $ = s => document.querySelector(s);
+  const $$ = s => Array.from(document.querySelectorAll(s));
   const getPath = (obj, path) => path.split('.').reduce((o, k) => (o && o[k] != null ? o[k] : ''), obj);
 
-  // Fill texts from config.js (name, parents, photos)
-  $$('[data-text]').forEach(el => { const val = getPath(C, el.dataset.text); if (val) el.textContent = val; }); if (C.images) { $$
-('[data-bg]').forEach(el => {
+  // Fill texts from config.js
+  $$('[data-text]').forEach(el => {
+    const val = getPath(C, el.dataset.text);
+    if (val) el.textContent = val;
+  });
+
+  // Fill background photos from config.js
+  if (C.images) {
+    $$('[data-bg]').forEach(el => {
       const url = C.images[el.dataset.bg];
       if (url) el.style.backgroundImage = `url('${url}')`;
     });
@@ -134,7 +141,109 @@
     + '&text=' + encodeURIComponent('Akad Nikah — Sydney & Alfasha')
     + '&dates=20270131T010000Z/20270131T030000Z'
     + '&location=' + encodeURIComponent('Altitude at The Gaia Hotel Bandung, Jl. Dr. Setiabudi No. 430, Bandung 40143');
-  $$('.cal').forEach(a => a.href = calUrl);    const mapsUrl = C.mapsUrl \vert{}\vert{} 'https://www.google.com/maps/search/?api=1&query=The+Gaia+Hotel+Bandung'; $$
-('.maps').forEach(a => a.href = mapsUrl);
+  $$('.cal').forEach(a => a.href = calUrl);
+
+  const mapsUrl = C.mapsUrl || 'https://www.google.com/maps/search/?api=1&query=The+Gaia+Hotel+Bandung';
+  $$('.maps').forEach(a => a.href = mapsUrl);
   if (C.mapEmbed && $('#map')) $('#map').src = C.mapEmbed;
-  else if ($('#map')) $('#map').src = '
+  else if ($('#map')) $('#map').src = 'https://maps.google.com/maps?q=The%20Gaia%20Hotel%20Bandung&t=&z=15&ie=UTF8&iwloc=&output=embed';
+
+  // Open cover & music
+  const audio = $('#audio');
+  const musicBtn = $('#music');
+  if (C.music) {
+    audio.src = C.music;
+    musicBtn.hidden = false;
+    musicBtn.onclick = () => {
+      if (audio.paused) { audio.play().catch(() => {}); musicBtn.classList.add('on'); }
+      else { audio.pause(); musicBtn.classList.remove('on'); }
+    };
+  }
+  $('#open').onclick = () => {
+    const cover = $('#cover');
+    cover.classList.add('open', 'hide', 'closed');
+    cover.style.opacity = '0';
+    cover.style.pointerEvents = 'none';
+    setTimeout(() => { cover.hidden = true; cover.style.display = 'none'; }, 500);
+    document.body.classList.remove('locked');
+    if (C.music) audio.play().then(() => musicBtn.classList.add('on')).catch(() => {});
+  };
+
+  // Reveal on scroll
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+  }, { threshold: 0.12 });
+  $$('.reveal').forEach(el => io.observe(el));
+
+  // Countdown to 31 Jan 2027 08:00 WIB
+  const target = new Date('2027-01-31T08:00:00+07:00').getTime();
+  const tick = () => {
+    let diff = Math.max(0, target - Date.now());
+    const d = Math.floor(diff / 86400000); diff -= d * 86400000;
+    const h = Math.floor(diff / 3600000); diff -= h * 3600000;
+    const m = Math.floor(diff / 60000); diff -= m * 60000;
+    const s = Math.floor(diff / 1000);
+    $('#d').textContent = d; $('#h').textContent = h; $('#m').textContent = m; $('#s').textContent = s;
+  };
+  tick(); setInterval(tick, 1000);
+
+  // Toggle Pax (1-4) & WhatsApp fields based on attendance
+  const form = $('#form');
+  const paxRow = $('#paxRow');
+  const phoneRow = $('#phoneRow');
+  form.querySelectorAll('input[name="attendance"]').forEach(r => {
+    r.onchange = () => {
+      const attending = form.attendance.value === 'Attending';
+      paxRow.hidden = !attending;
+      phoneRow.hidden = !attending;
+      form.phone.required = attending;
+    };
+  });
+
+  // Submit RSVP to RSVP_Akad (no QR code, max 50 pax total)
+  const uid = () => 'akd_' + Date.now().toString(36) + Math.random().toString(36).slice(2);
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const btn = form.querySelector('button.solid');
+    const st = form.querySelector('.status');
+    st.textContent = '';
+    btn.disabled = true;
+    btn.textContent = 'Submitting…';
+    try {
+      const res = await fetch(C.apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'akad',
+          name: form.name.value,
+          attendance: form.attendance.value,
+          pax: form.attendance.value === 'Attending' ? Number(form.pax.value) : 0,
+          phone: form.phone.value,
+          website: form.website.value,
+          requestId: uid()
+        })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        st.textContent = form.attendance.value === 'Attending'
+          ? 'Thank you! Your Akad Nikah RSVP has been recorded.'
+          : 'Thank you for letting us know. Your prayers mean a lot to us.';
+        form.reset();
+        paxRow.hidden = true;
+        phoneRow.hidden = true;
+      } else {
+        st.textContent = data.error === 'PHONE' ? 'Please enter a valid WhatsApp number (e.g. 0812 3456 7890).'
+          : data.error === 'FULL' ? `Sorry, the Akad Nikah quota (50 pax) is full. Remaining seats: ${data.remaining ?? 0}.`
+          : 'Failed to submit. Please try again.';
+      }
+    } catch (err) {
+      st.textContent = 'Connection error. Please try again.';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Submit';
+    }
+  };
+})();
+</script>
+</body>
+</html>
