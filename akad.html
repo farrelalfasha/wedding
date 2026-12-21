@@ -1,128 +1,140 @@
 <!doctype html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#5b1020">
-<title>Undangan Akad Nikah — Sydney &amp; Alfasha</title>
-<style>
-:root{--maroon:#5b1020;--deep:#3a0a15;--gold:#c7a46c;--bg:#faf5ef;--card:#fff;--muted:#7a6068;--border:#e4d6d0;--ok:#1f7a45;--bad:#b42318}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font:15px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:#2b1d22;min-height:100vh;padding:24px 16px 48px}
-.wrap{max-width:460px;margin:auto}
-.hero{background:var(--deep);color:#fff;text-align:center;padding:36px 24px 32px;border-radius:14px 14px 0 0;border-bottom:3px solid var(--gold)}
-.eyebrow{font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
-.hero h1{font:400 1.9rem/1.25 Georgia,serif;margin-bottom:8px}
-.hero p{font-size:.92rem;opacity:.88}
-.card{background:var(--card);border:1px solid var(--border);border-top:0;border-radius:0 0 14px 14px;padding:24px 20px}
-.block{padding:16px 0;border-bottom:1px solid var(--border)}
-.block:first-child{padding-top:4px}
-.block:last-of-type{border-bottom:0}
-h2{font-size:.82rem;letter-spacing:.12em;text-transform:uppercase;color:var(--maroon);margin-bottom:8px}
-.detail{font-size:1rem;font-weight:600;color:#2b1d22}
-.sub{font-size:.9rem;color:var(--muted);margin-top:2px}
-.btn-map{display:inline-block;margin-top:12px;padding:10px 16px;border:1px solid var(--maroon);color:var(--maroon);text-decoration:none;border-radius:8px;font-weight:600;font-size:.88rem}
-form{margin-top:6px}
-label{display:block;font-size:.88rem;font-weight:600;color:#2b1d22;margin-bottom:14px}
-input[type=text],input[type=tel],select{display:block;width:100%;font:inherit;font-weight:400;padding:12px;border:1px solid #cdb9b4;border-radius:8px;background:#fff;margin-top:4px}
-button{width:100%;font:inherit;font-weight:600;min-height:48px;padding:12px 18px;border:0;border-radius:8px;background:var(--maroon);color:#fff;cursor:pointer}
-button:disabled{opacity:.55}
-.msg{margin-top:12px;padding:12px;border-radius:8px;font-size:.9rem;display:none}
-.msg.ok{display:block;background:#eaf6ee;color:var(--ok);border:1px solid #b9dfc6}
-.msg.bad{display:block;background:#fdecea;color:var(--bad);border:1px solid #f5c2bd}
-</style>
+<title>The Akad Nikah of Sydney &amp; Alfasha</title>
+<meta property="og:title" content="The Akad Nikah of Sydney &amp; Alfasha">
+<meta property="og:description" content="Sunday, 31 January 2027 · Altitude at The Gaia Hotel Bandung">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&family=Great+Vibes&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=4">
 </head>
-<body>
-<div class="wrap">
-  <header class="hero">
-    <div class="eyebrow">Undangan Akad Nikah</div>
-    <h1>Sydney &amp; Alfasha</h1>
-    <p>Dengan memohon rahmat dan ridho Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri prosesi Akad Nikah kami.</p>
+<body class="locked">
+
+<div id="cover" class="photo" data-bg="cover">
+  <div class="cover-inner">
+    <p class="eyebrow">The Akad Nikah of</p>
+    <h1 class="script names">Sydney &amp; Alfasha</h1>
+    <p>Sunday, 31 January 2027</p>
+    <p id="guest" hidden>Dear<br><strong></strong></p>
+    <button id="open" class="btn light">Open Invitation</button>
+  </div>
+</div>
+
+<main>
+  <header class="hero photo" data-bg="hero">
+    <div>
+      <p class="eyebrow">The Akad Nikah of</p>
+      <h2 class="script names">Sydney &amp; Alfasha</h2>
+      <a class="cal" target="_blank" rel="noopener">Sunday, 31 January 2027</a>
+    </div>
   </header>
 
-  <main class="card">
-    <section class="block">
-      <h2>Waktu &amp; Tempat</h2>
-      <p class="detail">Minggu, 31 Januari 2027</p>
-      <p class="sub">Pukul 08.00 – 10.00 WIB</p>
-      <p class="detail" style="margin-top:12px">Altitude at The Gaia Hotel Bandung</p>
-      <p class="sub">Jl. Dr. Setiabudi No. 430, Bandung 40143</p>
-      <a class="btn-map" href="https://www.google.com/maps/search/?api=1&query=The+Gaia+Hotel+Bandung" target="_blank" rel="noopener">Buka Google Maps</a>
-    </section>
+  <section class="countdown" aria-label="Countdown">
+    <div class="cd-label">
+      <small>Counting days to</small><b>AKAD NIKAH</b>
+      <a class="btn cal" target="_blank" rel="noopener">Save the Date</a>
+    </div>
+    <div class="cd"><b id="d">0</b><small>Days</small></div>
+    <div class="cd"><b id="h">0</b><small>Hours</small></div>
+    <div class="cd"><b id="m">0</b><small>Mins</small></div>
+    <div class="cd"><b id="s">0</b><small>Secs</small></div>
+  </section>
 
-    <section class="block">
-      <h2>Konfirmasi Kehadiran (RSVP)</h2>
-      <p class="sub" style="margin-bottom:14px">Mohon konfirmasi kehadiran Anda pada formulir di bawah ini.</p>
-      <form id="rsvpForm">
-        <label>Nama Lengkap
-          <input type="text" name="name" required maxlength="80" placeholder="Masukkan nama Anda">
-        </label>
-        <label>Kehadiran
-          <select name="attendance" required>
-            <option value="Attending">Hadir</option>
-            <option value="Not Attending">Tidak Hadir</option>
-          </select>
-        </label>
-        <label>Nomor WhatsApp
-          <input type="tel" name="phone" required placeholder="Contoh: 081234567890">
-        </label>
-        <button type="submit" id="submitBtn">Kirim Konfirmasi</button>
-        <div id="msg" class="msg"></div>
-      </form>
-    </section>
-  </main>
-</div>
+  <section class="wrap reveal">
+    <p class="intro">Together with our families, we joyfully invite you to witness the sacred beginning of our forever.</p>
+    <div class="couple">
+      <figure><div class="frame photo" data-bg="bride"></div><h3 data-text="bride.full"></h3><span>The Bride</span><p data-text="bride.parents"></p></figure>
+      <figure><div class="frame photo" data-bg="groom"></div><h3 data-text="groom.full"></h3><span>The Groom</span><p data-text="groom.parents"></p></figure>
+    </div>
+  </section>
+
+  <section class="wrap reveal">
+    <h2>Akad Nikah Details</h2>
+    <div class="split">
+      <div class="photo venue" data-bg="venue"></div>
+      <div class="info">
+        <h3>Altitude at The Gaia Hotel Bandung</h3>
+        <a class="cal" target="_blank" rel="noopener"><span>Sunday, 31 January 2027</span><br><span>08.00 – 10.00 WIB</span></a>
+        <a class="maps" target="_blank" rel="noopener">Jl. Dr. Setiabudi No. 430, Bandung 40143</a>
+        <a class="btn maps" target="_blank" rel="noopener">Get Direction</a>
+      </div>
+    </div>
+    <iframe id="map" title="Venue map" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+  </section>
+
+  <section class="rsvp photo" data-bg="rsvp" id="rsvp">
+    <form id="form" class="card reveal">
+      <h2>Confirmation<br>RSVP</h2>
+      <label>Full Name<input name="name" required maxlength="80" autocomplete="name"></label>
+      <fieldset><legend>Will you be attending?</legend>
+        <label class="radio"><input type="radio" name="attendance" value="Attending" required> Attending</label>
+        <label class="radio"><input type="radio" name="attendance" value="Not Attending"> Not Attending</label>
+      </fieldset>
+      <label id="paxRow" hidden>Number of guests (pax)
+        <select name="pax">
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+        </select>
+      </label>
+      <label id="phoneRow" hidden>WhatsApp number
+        <input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="0812 3456 7890">
+        <small class="note">Your number is only used to send event reminders.</small>
+      </label>
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn solid">Submit</button>
+      <p class="status" role="status"></p>
+    </form>
+  </section>
+
+  <footer class="photo" data-bg="closing">
+    <div class="reveal">
+      <p>It would be an honour to have you celebrate with us. Thank you for your love and prayers.</p>
+      <h2 class="script names">Sydney &amp; Alfasha</h2>
+    </div>
+  </footer>
+</main>
+
+<button id="music" hidden aria-label="Play or pause music">♪</button>
+<audio id="audio" loop preload="none"></audio>
 
 <script src="config.js?v=5"></script>
 <script>
 (() => {
-  const C = window.WEDDING;
-  const form = document.getElementById('rsvpForm');
-  const btn = document.getElementById('submitBtn');
-  const msg = document.getElementById('msg');
-  const uid = () => 'akd_' + Date.now().toString(36) + Math.random().toString(36).slice(2);
+  const C = window.WEDDING || {};
+  const $ = s => document.querySelector(s); const $$ = s => Array.from(document.querySelectorAll(s));
+  const getPath = (obj, path) => path.split('.').reduce((o, k) => (o && o[k] != null ? o[k] : ''), obj);
 
-  form.onsubmit = async e => {
-    e.preventDefault();
-    msg.className = 'msg';
-    msg.textContent = '';
-    btn.disabled = true;
-    btn.textContent = 'Mengirim…';
+  // Fill texts from config.js (name, parents, photos)
+  $$('[data-text]').forEach(el => { const val = getPath(C, el.dataset.text); if (val) el.textContent = val; }); if (C.images) { $$
+('[data-bg]').forEach(el => {
+      const url = C.images[el.dataset.bg];
+      if (url) el.style.backgroundImage = `url('${url}')`;
+    });
+  }
 
-    try {
-      const res = await fetch(C.apiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          action: 'akad',
-          name: form.name.value,
-          attendance: form.attendance.value,
-          phone: form.phone.value,
-          requestId: uid()
-        })
-      });
-      const data = await res.json();
-      if (data.ok) {
-        msg.className = 'msg ok';
-        msg.textContent = form.attendance.value === 'Attending'
-          ? 'Terima kasih! Konfirmasi kehadiran Anda untuk acara Akad Nikah telah kami terima.'
-          : 'Terima kasih atas konfirmasinya. Doa restu Anda sangat berarti bagi kami.';
-        form.reset();
-      } else {
-        msg.className = 'msg bad';
-        msg.textContent = data.error === 'PHONE' ? 'Nomor WhatsApp tidak valid. Gunakan format 08xx atau 628xx.'
-          : data.error === 'FULL' ? 'Mohon maaf, kuota konfirmasi hadir (50 orang) sudah terpenuhi.'
-          : 'Gagal menyimpan data. Silakan coba lagi.';
-      }
-    } catch (err) {
-      msg.className = 'msg bad';
-      msg.textContent = 'Tidak ada koneksi. Silakan coba lagi.';
-    } finally {
-      btn.disabled = false;
-      btn.textContent = 'Kirim Konfirmasi';
-    }
-  };
-})();
-</script>
-</body>
-</html>
+  // Personalized guest name via ?to=...
+  const params = new URLSearchParams(location.search);
+  const to = params.get('to');
+  if (to) {
+    const g = $('#guest');
+    g.querySelector('strong').textContent = to;
+    g.hidden = false;
+    const nameInput = $('input[name="name"]');
+    if (nameInput) nameInput.value = to;
+  }
+
+  // Google Calendar & Maps links (Akad Nikah: 08.00 - 10.00 WIB = 01:00 - 03:00 UTC)
+  const calUrl = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
+    + '&text=' + encodeURIComponent('Akad Nikah — Sydney & Alfasha')
+    + '&dates=20270131T010000Z/20270131T030000Z'
+    + '&location=' + encodeURIComponent('Altitude at The Gaia Hotel Bandung, Jl. Dr. Setiabudi No. 430, Bandung 40143');
+  $$('.cal').forEach(a => a.href = calUrl);    const mapsUrl = C.mapsUrl \vert{}\vert{} 'https://www.google.com/maps/search/?api=1&query=The+Gaia+Hotel+Bandung'; $$
+('.maps').forEach(a => a.href = mapsUrl);
+  if (C.mapEmbed && $('#map')) $('#map').src = C.mapEmbed;
+  else if ($('#map')) $('#map').src = '
