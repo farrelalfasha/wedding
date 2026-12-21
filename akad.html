@@ -132,15 +132,35 @@
   applyBg();
   window.addEventListener('resize', applyBg);
 
-  // Personalized guest name via ?to=...
+  // Personalized guest name & Max Pax via ?g=kode&to=Nama
   const params = new URLSearchParams(location.search);
+  const guestCode = params.get('g') || '';
   const to = params.get('to');
-  if (to) {
-    const g = $('#guest');
-    g.querySelector('strong').textContent = to;
-    g.hidden = false;
-    const nameInput = $('input[name="name"]');
-    if (nameInput) nameInput.value = to;
+  const setGuestInfo = (name, maxPax) => {
+    if (name) {
+      const g = $('#guest');
+      g.querySelector('strong').textContent = name;
+      g.hidden = false;
+      const nameInput = $('input[name="name"]');
+      if (nameInput && !nameInput.value) nameInput.value = name;
+    }
+    if (maxPax) {
+      const sel = $('select[name="pax"]');
+      sel.innerHTML = '';
+      for (let i = 1; i <= maxPax; i++) {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = i;
+        sel.appendChild(opt);
+      }
+    }
+  };
+  if (to) setGuestInfo(to, null);
+  if (guestCode && C.apiUrl) {
+    fetch(`${C.apiUrl}?akad_g=${encodeURIComponent(guestCode)}`)
+      .then(r => r.json())
+      .then(d => { if (d && d.ok && d.guest) setGuestInfo(d.guest.name, d.guest.max); })
+      .catch(() => {});
   }
 
   // Google Calendar & Maps links (Akad Nikah: 08.00 - 10.00 WIB = 01:00 - 03:00 UTC)
@@ -222,6 +242,7 @@
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
           action: 'akad',
+          code: guestCode,
           name: form.name.value,
           attendance: form.attendance.value,
           pax: form.attendance.value === 'Attending' ? Number(form.pax.value) : 0,
