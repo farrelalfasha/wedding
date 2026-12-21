@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#5b1020">
+<title>Undangan Siraman — Davina Sydney Aisha</title>
+<style>
+:root{--maroon:#5b1020;--deep:#3a0a15;--gold:#c7a46c;--bg:#faf5ef;--card:#fff;--muted:#7a6068;--border:#e4d6d0;--ok:#1f7a45;--bad:#b42318}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:15px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:#2b1d22;min-height:100vh;padding:24px 16px 48px}
+.wrap{max-width:460px;margin:auto}
+.hero{background:var(--deep);color:#fff;text-align:center;padding:36px 24px 32px;border-radius:14px 14px 0 0;border-bottom:3px solid var(--gold)}
+.eyebrow{font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+.hero h1{font:400 1.85rem/1.25 Georgia,serif;margin-bottom:8px}
+.hero p{font-size:.92rem;opacity:.88}
+.card{background:var(--card);border:1px solid var(--border);border-top:0;border-radius:0 0 14px 14px;padding:24px 20px}
+.block{padding:16px 0;border-bottom:1px solid var(--border)}
+.block:first-child{padding-top:4px}
+.block:last-of-type{border-bottom:0}
+h2{font-size:.82rem;letter-spacing:.12em;text-transform:uppercase;color:var(--maroon);margin-bottom:8px}
+.detail{font-size:1rem;font-weight:600;color:#2b1d22}
+.sub{font-size:.9rem;color:var(--muted);margin-top:2px}
+.btn-map{display:inline-block;margin-top:12px;padding:10px 16px;border:1px solid var(--maroon);color:var(--maroon);text-decoration:none;border-radius:8px;font-weight:600;font-size:.88rem}
+form{margin-top:6px}
+label{display:block;font-size:.88rem;font-weight:600;color:#2b1d22;margin-bottom:14px}
+input[type=text],input[type=tel],select{display:block;width:100%;font:inherit;font-weight:400;padding:12px;border:1px solid #cdb9b4;border-radius:8px;background:#fff;margin-top:4px}
+button{width:100%;font:inherit;font-weight:600;min-height:48px;padding:12px 18px;border:0;border-radius:8px;background:var(--maroon);color:#fff;cursor:pointer}
+button:disabled{opacity:.55}
+.msg{margin-top:12px;padding:12px;border-radius:8px;font-size:.9rem;display:none}
+.msg.ok{display:block;background:#eaf6ee;color:var(--ok);border:1px solid #b9dfc6}
+.msg.bad{display:block;background:#fdecea;color:var(--bad);border:1px solid #f5c2bd}
+.parents{text-align:center;margin-top:24px;padding-top:18px;border-top:1px solid var(--border);font-size:.88rem;color:var(--muted)}
+.parents b{display:block;color:var(--maroon);font-size:.95rem;margin-top:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">Undangan Acara Siraman</div>
+    <h1>Davina Sydney Aisha</h1>
+    <p>Dengan memohon rahmat dan ridho Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara Siraman putri kami.</p>
+  </header>
+
+  <main class="card">
+    <section class="block">
+      <h2>Waktu &amp; Tempat</h2>
+      <p class="detail">Jumat, 29 Januari 2027</p>
+      <p class="sub">Pukul 14.00 WIB</p>
+      <p class="detail" style="margin-top:12px">Villa Lenis</p>
+      <p class="sub">Komplek Villa Istana Bunga Blok C2 No.1A, Kec. Parongpong, Bandung Barat</p>
+      <a class="btn-map" href="https://maps.app.goo.gl/nNcd15T8CTCA7fme7" target="_blank" rel="noopener">Buka Google Maps</a>
+    </section>
+
+    <section class="block">
+      <h2>Konfirmasi Kehadiran (RSVP)</h2>
+      <p class="sub" style="margin-bottom:14px">Mohon konfirmasi kehadiran Anda pada formulir di bawah ini.</p>
+      <form id="rsvpForm">
+        <label>Nama Lengkap
+          <input type="text" name="name" required maxlength="80" placeholder="Masukkan nama Anda">
+        </label>
+        <label>Kehadiran
+          <select name="attendance" required>
+            <option value="Attending">Hadir</option>
+            <option value="Not Attending">Tidak Hadir</option>
+          </select>
+        </label>
+        <label>Nomor WhatsApp
+          <input type="tel" name="phone" required placeholder="Contoh: 081234567890">
+        </label>
+        <button type="submit" id="submitBtn">Kirim Konfirmasi</button>
+        <div id="msg" class="msg"></div>
+      </form>
+    </section>
+
+    <div class="parents">
+      Hormat kami,
+      <b>Bapak Wisnu Pramudya Sumarsono &amp; Ibu Susan</b>
+    </div>
+  </main>
+</div>
+
+<script src="config.js?v=5"></script>
+<script>
+(() => {
+  const C = window.WEDDING;
+  const form = document.getElementById('rsvpForm');
+  const btn = document.getElementById('submitBtn');
+  const msg = document.getElementById('msg');
+  const uid = () => 'sir_' + Date.now().toString(36) + Math.random().toString(36).slice(2);
+
+  form.onsubmit = async e => {
+    e.preventDefault();
+    msg.className = 'msg';
+    msg.textContent = '';
+    btn.disabled = true;
+    btn.textContent = 'Mengirim…';
+
+    try {
+      const res = await fetch(C.apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'siraman',
+          name: form.name.value,
+          attendance: form.attendance.value,
+          phone: form.phone.value,
+          requestId: uid()
+        })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        msg.className = 'msg ok';
+        msg.textContent = form.attendance.value === 'Attending'
+          ? 'Terima kasih! Konfirmasi kehadiran Anda untuk acara Siraman telah kami terima.'
+          : 'Terima kasih atas konfirmasinya. Doa restu Anda sangat berarti bagi kami.';
+        form.reset();
+      } else {
+        msg.className = 'msg bad';
+        msg.textContent = data.error === 'PHONE' ? 'Nomor WhatsApp tidak valid. Gunakan format 08xx atau 628xx.'
+          : data.error === 'FULL' ? 'Mohon maaf, kuota konfirmasi hadir (50 orang) sudah terpenuhi.'
+          : 'Gagal menyimpan data. Silakan coba lagi.';
+      }
+    } catch (err) {
+      msg.className = 'msg bad';
+      msg.textContent = 'Tidak ada koneksi. Silakan coba lagi.';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Kirim Konfirmasi';
+    }
+  };
+})();
+</script>
+</body>
+</html>
