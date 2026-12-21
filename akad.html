@@ -107,6 +107,7 @@
 <script>
 (() => {
   const C = window.WEDDING || {};
+  const M = C.media || {};
   const $ = s => document.querySelector(s);
   const $$ = s => Array.from(document.querySelectorAll(s));
   const getPath = (obj, path) => path.split('.').reduce((o, k) => (o && o[k] != null ? o[k] : ''), obj);
@@ -117,13 +118,19 @@
     if (val) el.textContent = val;
   });
 
-  // Fill background photos from config.js
-  if (C.images) {
+  // Fill background photos from config.js (media)
+  const applyBg = () => {
+    const isWide = window.innerWidth >= 768;
     $$('[data-bg]').forEach(el => {
-      const url = C.images[el.dataset.bg];
+      const key = el.dataset.bg;
+      let url = M[key];
+      if (isWide && key === 'cover' && M.coverWide) url = M.coverWide;
+      if (isWide && key === 'hero' && M.heroWide) url = M.heroWide;
       if (url) el.style.backgroundImage = `url('${url}')`;
     });
-  }
+  };
+  applyBg();
+  window.addEventListener('resize', applyBg);
 
   // Personalized guest name via ?to=...
   const params = new URLSearchParams(location.search);
@@ -143,16 +150,16 @@
     + '&location=' + encodeURIComponent('Altitude at The Gaia Hotel Bandung, Jl. Dr. Setiabudi No. 430, Bandung 40143');
   $$('.cal').forEach(a => a.href = calUrl);
 
-  const mapsUrl = C.mapsUrl || 'https://www.google.com/maps/search/?api=1&query=The+Gaia+Hotel+Bandung';
+  const mapsQuery = encodeURIComponent(C.mapsQuery || 'The Gaia Hotel Bandung');
+  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${mapsQuery}`;
   $$('.maps').forEach(a => a.href = mapsUrl);
-  if (C.mapEmbed && $('#map')) $('#map').src = C.mapEmbed;
-  else if ($('#map')) $('#map').src = 'https://maps.google.com/maps?q=The%20Gaia%20Hotel%20Bandung&t=&z=15&ie=UTF8&iwloc=&output=embed';
+  if ($('#map')) $('#map').src = `https://maps.google.com/maps?q=${mapsQuery}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
 
   // Open cover & music
   const audio = $('#audio');
   const musicBtn = $('#music');
-  if (C.music) {
-    audio.src = C.music;
+  if (M.music) {
+    audio.src = M.music;
     musicBtn.hidden = false;
     musicBtn.onclick = () => {
       if (audio.paused) { audio.play().catch(() => {}); musicBtn.classList.add('on'); }
@@ -166,7 +173,7 @@
     cover.style.pointerEvents = 'none';
     setTimeout(() => { cover.hidden = true; cover.style.display = 'none'; }, 500);
     document.body.classList.remove('locked');
-    if (C.music) audio.play().then(() => musicBtn.classList.add('on')).catch(() => {});
+    if (M.music) audio.play().then(() => musicBtn.classList.add('on')).catch(() => {});
   };
 
   // Reveal on scroll
