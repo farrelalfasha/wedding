@@ -13,10 +13,51 @@ async function call(body) {
     body: JSON.stringify({ ...body, pin })
   });
   const data = await res.json();
-  if (data.stats) counter(data.stats);
+  if (data.stats) { counter(data.stats); renderDashboard(data.stats); }
   return data;
 }
 const counter = s => $('#counter').textContent = `Masuk ${s.checked} dari ${s.attending} orang`;
+
+// ---------- dashboard ----------
+function renderDashboard(s) {
+  if (!s) return;
+  const pct = s.attending > 0 ? Math.min(100, Math.round((s.checked / s.attending) * 100)) : 0;
+  $('#dPct').textContent = `${pct}%`;
+  $('#dProgText').textContent = `${s.checked} dari ${s.attending} orang hadir`;
+  $('#dFill').style.width = `${pct}%`;
+  $('#dChecked').textContent = s.checked ?? 0;
+  $('#dNotArrived').textContent = s.notYetArrived ?? Math.max(0, (s.attending || 0) - (s.checked || 0));
+  $('#dAttending').textContent = s.attending ?? 0;
+  $('#dInvited').textContent = s.invited ?? 0;
+  $('#dResponses').textContent = s.responses ?? 0;
+  $('#dNotAttending').textContent = s.notAttending ?? 0;
+  $('#dWalkins').textContent = s.walkins ?? 0;
+  $('#dVvip').textContent = s.vvip ?? 0;
+  $('#dReminders').textContent = s.reminders ?? 0;
+}
+
+// ---------- tabs ----------
+let currentTab = 'scan';
+function switchTab(tab) {
+  currentTab = tab;
+  ['scan', 'list', 'dash'].forEach(t => {
+    const view = $('#tab-' + t);
+    if (view) view.hidden = t !== tab;
+  });
+  document.querySelectorAll('#bnav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  if (tab === 'list') renderList();
+  if (tab === 'dash') call({ action: 'stats' }).catch(() => {});
+}
+$('#bnav').onclick = e => {
+  const btn = e.target.closest('button[data-tab]');
+  if (btn) switchTab(btn.dataset.tab);
+};
+$('#dashRefresh').onclick = async () => {
+  const btn = $('#dashRefresh');
+  btn.disabled = true; btn.textContent = 'Memuat…';
+  try { await call({ action: 'stats' }); } catch (e) { /* ignore */ }
+  finally { btn.disabled = false; btn.textContent = 'Perbarui'; }
+};
 
 function beep(ok) {
   try {
@@ -37,7 +78,7 @@ async function login(value) {
   const data = await call({ action: 'stats' });
   if (!data.ok) { pin = ''; try { sessionStorage.removeItem('checkin_pin'); } catch (e) { /* ignore */ } throw new Error(errors[data.error] || 'Gagal masuk.'); }
   try { sessionStorage.setItem('checkin_pin', pin); } catch (e) { /* ignore */ }
-  $('#login').hidden = true; $('#app').hidden = false;
+  $('#login').hidden = true; $('#app').hidden = false; $('#bnav').hidden = false;
   reload();
 }
 $('#loginForm').onsubmit = async e => {
@@ -68,7 +109,6 @@ function showError(data) {
   if (data.error === 'BAD_PIN' || data.error === 'LOCKED' || data.error === 'NO_PIN') { show('bad', errors[data.error]); return; }
   show('bad', 'TIKET TIDAK VALID', null, el('div', 'sub', 'Kode tidak dikenal atau tamu tidak hadir. Coba cari nama tamu di daftar.'));
 }
-// Every person on the ticket is already counted (by scan or from the list): the QR is refused.
 function showAlready(g, scanned) {
   beep(false);
   show('warn', scanned ? 'QR DITOLAK' : 'SUDAH MASUK SEMUA', g,
@@ -80,7 +120,6 @@ function showOk(data) {
   show('ok', 'SILAKAN MASUK', g, el('div', 'sub', `${data.added} orang dicatat masuk${g.remaining ? ` · sisa ${g.remaining} belum datang` : ''}`));
 }
 
-// Staff always choose how many people come in. The count starts at everyone still outside.
 function showStepper(g) {
   let n = g.remaining;
   const num = el('b', '', String(n));
@@ -120,13 +159,12 @@ let stream = null, timer = 0;
 const video = $('#video'), canvas = $('#canvas'), ctx = canvas.getContext('2d', { willReadFrequently: true });
 function loop() {
   if (!stream) return;
-  if (!busy && video.readyState >= 2 && video.videoWidth) {
+  if (currentTab === 'scan' && !busy && video.readyState >= 2 && video.videoWidth) {
     const w = 640, h = Math.round(video.videoHeight * w / video.videoWidth);
     canvas.width = w; canvas.height = h; ctx.drawImage(video, 0, 0, w, h);
     const img = ctx.getImageData(0, 0, w, h);
     const hit = window.jsQR(img.data, w, h, { inversionAttempts: 'dontInvert' });
     if (hit && hit.data) {
-      // A ticket that stays in front of the camera is read once; it is read again after it has left the view.
       const now = Date.now(), same = hit.data === lastCam && now - lastSeen < 2500;
       lastCam = hit.data; lastSeen = now;
       if (!same) onScan(hit.data);
@@ -142,14 +180,13 @@ async function startCamera() {
     $('#camBtn').hidden = true; loop();
   } catch (e) {
     stream = null;
-    $('#camMsg').textContent = 'Kamera tidak bisa dibuka. Izinkan akses kamera di browser, atau pakai daftar tamu di bawah.';
+    $('#camMsg').textContent = 'Kamera tidak bisa dibuka. Izinkan akses kamera di browser, atau pindah ke tab List Tamu.';
   }
 }
 function stopCamera() { clearTimeout(timer); if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; }
 $('#camBtn').onclick = startCamera;
 
 // ---------- guest list ----------
-// Everyone on the Guests tab (including VVIP and Sesepuh), plus website RSVPs and walk-ins.
 const LABEL = { Digital: 'Digital', VVIP: 'VVIP', Sesepuh: 'Sesepuh', RSVP: 'RSVP situs', 'Walk-in': 'Dadakan' };
 const SHOW_MAX = 150;
 let people = [], filter = 'all', loadSeq = 0;
@@ -176,7 +213,7 @@ function renderList() {
     b.append(who, el('span', 'cnt', `${g.checked}/${g.pax} masuk`));
     b.onclick = () => g.remaining > 0 ? showStepper(g) : showAlready(g, false);
     return b;
-  }) : [el('p', 'msg', people.length ? 'Tidak ada yang cocok. Untuk tamu baru, pakai form tamu dadakan di bawah.' : 'Belum ada tamu di daftar.')]));
+  }) : [el('p', 'msg', people.length ? 'Tidak ada yang cocok. Untuk tamu baru, pakai form tambah tamu di bagian atas.' : 'Belum ada tamu di daftar.')]));
 }
 $('#q').oninput = renderList;
 $('#chips').onclick = e => {
@@ -186,7 +223,6 @@ $('#chips').onclick = e => {
   document.querySelectorAll('#chips button').forEach(b => b.classList.toggle('on', b.dataset.f === f));
   renderList();
 };
-// Other staff phones record people too, so the list is refreshed now and then.
 setInterval(() => { if (!document.hidden && !$('#app').hidden && !busy) reload(); }, 30000);
 
 // ---------- walk-in ----------
@@ -196,7 +232,12 @@ $('#walkForm').onsubmit = async e => {
   const f = e.target, btn = f.querySelector('button'); btn.disabled = true;
   try {
     const data = await call({ action: 'walkin', name: f.name.value, count: f.count.value, requestId: walkId });
-    if (data.ok) { showOk(data); f.reset(); f.count.value = 1; walkId = uid(); reload(); } else showError(data);
+    if (data.ok) {
+      showOk(data);
+      f.reset(); f.count.value = 1; walkId = uid();
+      $('#walkDetails').open = false;
+      reload();
+    } else showError(data);
   } catch (err) { show('bad', 'Tidak ada koneksi. Coba lagi.'); } finally { btn.disabled = false; }
 };
 
