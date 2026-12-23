@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Welcome Screen — Sydney &amp; Alfasha</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&family=Great+Vibes&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--maroon:#5b1020;--deep:#26060d;--gold:#d4b378;--white:#ffffff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:'Jost',sans-serif;color:var(--white)}
+
+#bgVideo{
+  position:fixed;inset:0;width:100vw;height:100vh;
+  object-fit:cover;z-index:1;
+}
+.idle-scrim{
+  position:fixed;inset:0;z-index:2;
+  background:linear-gradient(to top, rgba(38,6,13,0.72) 0%, rgba(38,6,13,0.18) 50%, rgba(38,6,13,0.35) 100%);
+  pointer-events:none;
+}
+#idleBadge{
+  position:fixed;inset:auto 0 6vh 0;z-index:3;text-align:center;
+  transition:opacity 0.6s ease;
+  text-shadow:0 2px 18px rgba(0,0,0,0.65);
+}
+#idleBadge .eyebrow{font-family:'Cinzel',serif;font-size:1.15vw;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);margin-bottom:.4vw}
+#idleBadge .names{font-family:'Great Vibes',cursive;font-size:4.2vw;font-weight:400;line-height:1.1}
+#idleBadge .date{font-size:1.1vw;letter-spacing:.18em;opacity:.88;margin-top:.3vw}
+
+#welcomeOverlay{
+  position:fixed;inset:0;z-index:10;
+  display:flex;align-items:center;justify-content:center;
+  padding:4vw;
+  background:radial-gradient(circle at center, rgba(38,6,13,0.72) 0%, rgba(20,3,7,0.84) 100%);
+  opacity:0;pointer-events:none;
+  transition:opacity 0.55s ease;
+}
+#welcomeOverlay.show{opacity:1}
+
+#cardsWrap{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
+  gap:2.2vw;width:100%;max-width:92vw;
+}
+
+.welcome-card{
+  flex:1 1 38%;max-width:44vw;min-width:26vw;
+  text-align:center;
+  padding:2.6vw 2.4vw;
+  border-radius:1.2vw;
+  background:rgba(38,6,13,0.52);
+  border:1px solid rgba(212,179,120,0.45);
+  box-shadow:0 12px 40px rgba(0,0,0,0.35);
+  backdrop-filter:blur(6px);
+  opacity:0;transform:translateY(20px) scale(0.95);
+  transition:opacity 0.5s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#cardsWrap.single .welcome-card{
+  flex:0 1 78vw;max-width:78vw;
+  background:transparent;border:0;box-shadow:none;backdrop-filter:none;
+}
+.welcome-card.in{opacity:1;transform:translateY(0) scale(1)}
+
+.welcome-eyebrow{
+  font-family:'Cinzel',serif;font-size:1.25vw;letter-spacing:.28em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:1vw;
+}
+#cardsWrap.single .welcome-eyebrow{font-size:1.6vw;margin-bottom:1.4vw}
+
+.welcome-name{
+  font-family:'Great Vibes',cursive;font-size:4.4vw;font-weight:400;
+  line-height:1.18;color:#fff;
+  text-shadow:0 4px 24px rgba(0,0,0,0.45);
+  margin-bottom:1vw;word-break:break-word;
+}
+#cardsWrap.single .welcome-name{font-size:7.2vw;margin-bottom:1.2vw}
+
+.welcome-meta{
+  display:inline-block;
+  font-size:1vw;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--gold);
+  border-top:1px solid rgba(212,179,120,0.55);
+  border-bottom:1px solid rgba(212,179,120,0.55);
+  padding:0.4vw 1.4vw;
+}
+#cardsWrap.single .welcome-meta{font-size:1.3vw;padding:0.55vw 2vw}
+
+#controls{
+  position:fixed;top:16px;right:16px;z-index:20;
+  display:flex;gap:8px;opacity:0.25;transition:opacity 0.3s;
+}
+#controls:hover{opacity:1}
+#controls button{
+  background:rgba(38,6,13,0.75);color:#fff;border:1px solid var(--gold);
+  border-radius:6px;padding:6px 12px;font-size:12px;cursor:pointer;
+}
+</style>
+</head>
+<body>
+
+<video id="bgVideo" autoplay loop muted playsinline preload="auto"></video>
+<div class="idle-scrim"></div>
+
+<div id="idleBadge">
+  <div class="eyebrow">The Wedding of</div>
+  <h1 class="names">Sydney &amp; Alfasha</h1>
+  <div class="date">31 Januari 2027 · The Gaia Hotel Bandung</div>
+</div>
+
+<div id="welcomeOverlay" aria-live="polite">
+  <div id="cardsWrap"></div>
+</div>
+
+<div id="controls">
+  <button type="button" id="btnTest1">Test 1 Tamu</button>
+  <button type="button" id="btnTest2">Test 2 Tamu</button>
+  <button type="button" id="btnFs">Fullscreen (F11)</button>
+</div>
+
+<script src="config.js?v=5"></script>
+<script>
+(() => {
+  const C = window.WEDDING || {};
+  const M = C.media || {};
+  const video = document.getElementById('bgVideo');
+  const overlay = document.getElementById('welcomeOverlay');
+  const cardsWrap = document.getElementById('cardsWrap');
+  const idleBadge = document.getElementById('idleBadge');
+
+  video.src = M.video || 'assets/prewedding.mp4';
+  video.play().catch(() => {});
+
+  document.getElementById('btnFs').onclick = () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+    else document.exitFullscreen().catch(() => {});
+  };
+  document.getElementById('btnTest1').onclick = () => {
+    addCard({ name: 'Bapak Wisnu & Ibu Susan', pax: 2, category: 'VVIP' });
+  };
+  document.getElementById('btnTest2').onclick = () => {
+    addCard({ name: 'Bapak Hendra', pax: 2, category: 'VVIP' });
+    setTimeout(() => addCard({ name: 'Raka & Nisa', pax: 2, category: 'Digital' }), 400);
+  };
+
+  const MAX_CARDS = 4;
+  const SHOW_MS = 10000;
+  const seenIds = new Set();
+  let initialized = false;
+
+  function syncOverlayState() {
+    const count = cardsWrap.querySelectorAll('.welcome-card').length;
+    cardsWrap.classList.toggle('single', count <= 1);
+    if (count > 0) {
+      overlay.classList.add('show');
+      idleBadge.style.opacity = '0';
+    } else {
+      overlay.classList.remove('show');
+      idleBadge.style.opacity = '1';
+    }
+  }
+
+  function addCard(guest) {
+    const existing = cardsWrap.querySelectorAll('.welcome-card');
+    if (existing.length >= MAX_CARDS) {
+      existing[0].remove();
+    }
+
+    const card = document.createElement('div');
+    card.className = 'welcome-card';
+
+    const parts = [];
+    if (guest.category && guest.category !== 'RSVP' && guest.category !== 'Digital') parts.push(guest.category);
+    if (guest.pax) parts.push(`${guest.pax} Orang`);
+
+    card.innerHTML = `
+      <div class="welcome-eyebrow">Selamat Datang</div>
+      <div class="welcome-name"></div>
+      <div class="welcome-meta"></div>
+    `;
+    card.querySelector('.welcome-name').textContent = guest.name || 'Tamu Undangan';
+    card.querySelector('.welcome-meta').textContent = parts.join('  •  ') || 'Tamu Undangan';
+
+    cardsWrap.appendChild(card);
+    syncOverlayState();
+    requestAnimationFrame(() => card.classList.add('in'));
+
+    setTimeout(() => {
+      card.classList.remove('in');
+      setTimeout(() => {
+        card.remove();
+        syncOverlayState();
+      }, 500);
+    }, SHOW_MS);
+  }
+
+  async function poll() {
+    if (!C.apiUrl) return;
+    try {
+      const res = await fetch(`${C.apiUrl}?latest_checkin=1&t=${Date.now()}`, { cache: 'no-store' });
+      const data = await res.json();
+      if (!data || !data.ok || !Array.isArray(data.recent)) return;
+
+      if (!initialized) {
+        data.recent.forEach(g => seenIds.add(g.id));
+        initialized = true;
+        return;
+      }
+
+      data.recent.forEach(g => {
+        if (!seenIds.has(g.id)) {
+          seenIds.add(g.id);
+          addCard(g);
+        }
+      });
+    } catch (e) {}
+  }
+
+  poll();
+  setInterval(poll, 2500);
+})();
+</script>
+</body>
+</html>
