@@ -131,7 +131,7 @@ async function drawTicket(t) {
   x.textAlign = 'center';
   const text = (s, y, font, color) => { x.font = font; x.fillStyle = color || '#fff'; x.fillText(s, W / 2, y); };
   text('ENTRANCE TICKET', 92, '500 26px Cinzel, serif', '#c7a46c');
-  text(`${C.groom.short} & ${C.bride.short}`, 172, '400 64px "Great Vibes", cursive');
+  text(`${C.bride.short} & ${C.groom.short}`, 172, '400 64px "Great Vibes", cursive');
   text(C.dateText, 228, '300 26px Jost, sans-serif');
   text(`${C.timeText} · ${C.venue}`, 264, '300 22px Jost, sans-serif');
   const qr = qrcode(0, 'M'); qr.addData('WED:' + t.code); qr.make();
