@@ -6,7 +6,7 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2);
 
 $$('[data-text]').forEach(e => e.textContent = get(e.dataset.text));
-$$('.names').forEach(e => e.textContent = `${C.groom.short} & ${C.bride.short}`);
+$$('.names').forEach(e => e.textContent = `${C.bride.short} & ${C.groom.short}`);
 
 // Photos load only if the file exists; otherwise the maroon gradient stays.
 $$('[data-bg]').forEach(e => {
