@@ -117,6 +117,7 @@ let myTicket = (params.get('t') || '').trim().toUpperCase().slice(0, 20);   // r
 try { myTicket = myTicket || localStorage.getItem(TICKET_KEY) || ''; } catch (e) { /* storage blocked */ }
 let shownKey = '', ticketJob = Promise.resolve();
 
+
 async function drawTicket(t) {
   try {
     await Promise.all([document.fonts.load('500 26px Cinzel'), document.fonts.load('400 64px "Great Vibes"'), document.fonts.load('300 22px Jost')]);
@@ -158,6 +159,26 @@ async function showTicket(t) {
   $('#ticketBox').hidden = false;
   myTicket = t.code;
   try { localStorage.setItem(TICKET_KEY, t.code); } catch (e) { /* storage blocked */ }
+
+  // Auto-upload gambar PNG kartu e-ticket ke Google Drive (sekali per sesi)
+  const uploadKey = 'uploaded_' + t.code;
+  let alreadyUploaded = false;
+  try { alreadyUploaded = sessionStorage.getItem(uploadKey) === '1'; } catch (e) {}
+  if (!alreadyUploaded && !demo && C.apiUrl) {
+    fetch(C.apiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        action: 'upload_ticket',
+        ticket: t.code,
+        name: t.name,
+        image: url
+      })
+    })
+      .then(r => r.json())
+      .then(res => { if (res && res.ok) try { sessionStorage.setItem(uploadKey, '1'); } catch (e) {} })
+      .catch(() => {});
+  }
 }
 function hideTicket() {
   shownKey = ''; myTicket = ''; $('#ticketBox').hidden = true;
