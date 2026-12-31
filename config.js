@@ -8,7 +8,7 @@ window.WEDDING = {
 
   // +07:00 = WIB. End time is used by Google Calendar.
   start: "2027-01-31T11:00:00+07:00",
-  end:   "2027-01-31T13:00:00+07:00",
+  end:   "2027-01-31T14:00:00+07:00",
   dateText: "Sunday, 31 January 2027",
   timeText: "11.00 WIB",
 
